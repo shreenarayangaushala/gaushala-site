@@ -32,11 +32,11 @@ languages. A video is either a YouTube video (give its id and a still picture) o
 While there are no confirmed photos or videos, the real site shows empty frames that say they are
 coming. Until a page has something real on it, search engines are asked not to list it.
 
-## Official links (Facebook, WhatsApp, Instagram, YouTube, email)
+## Social media icons in the footer
 
-The home and contact pages end with an "Official links" section. The list is `OFFICIAL_LINKS` in
-`content/site.mjs`. A channel with no address, or one not yet confirmed, shows "coming soon" on the
-real site. To put one live, paste its address in `url` and set `confirmed: true`.
+The footer of every page has icons for Facebook, WhatsApp, Instagram, YouTube and email. The list is
+`OFFICIAL_LINKS` in `content/site.mjs`. A channel with no address, or one not yet confirmed, shows
+its icon without a link. To put one live, paste its address in `url` and set `confirmed: true`.
 
 ## Map and how to reach
 

@@ -222,13 +222,6 @@ section.white .frame.empty { background-color: var(--kagaz-50); }
 
 .stack > * + * { margin-top: 1.25rem; }
 .narrow { max-width: 44rem; }
-.links { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
-.links li { flex: 1 1 10.5rem; background: #fff; border: 1px solid var(--kagaz-200); border-radius: var(--radius-panel); padding: 1rem 1.2rem 1.1rem; }
-section.white .links li { background: var(--kagaz-50); }
-.links li[data-link="email"] { flex-basis: 18rem; }
-.links p { margin-top: 0.3rem; }
-.links .email { font-size: 0.92rem; }
-.links .soon { color: var(--kagaz-700); font-style: italic; }
 .note { margin-top: 1rem; color: var(--kagaz-700); }
 .email { font-weight: 600; overflow-wrap: anywhere; }
 
@@ -256,6 +249,12 @@ footer .small { color: var(--neel-200); font-size: 0.9rem; }
 footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
 footer a { color: #fff; }
 footer a:hover { color: var(--haldi-400); }
+footer .social { gap: 0.6rem; margin-bottom: 1.1rem; }
+.social a, .social span { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.22); color: #fff; transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
+.social svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+.social a:hover { background: var(--haldi-400); border-color: var(--haldi-400); color: var(--neel-900); transform: translateY(-2px); }
+@media (min-width: 720px) { footer .social { justify-content: flex-end; } footer .wrap > div:last-child { text-align: right; } footer .wrap > div:last-child ul { justify-content: flex-end; } }
+@media print { .social { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } ::view-transition-group(*) { animation: none !important; } }
 @media print { .top nav, .previewbar, .cover .actions { display: none; } .bootee { background: none; color: #000; } }

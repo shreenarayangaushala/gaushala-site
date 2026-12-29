@@ -30,22 +30,24 @@ test("search engines are told where the gaushala is", () => {
   assert.ok(html.includes(`"latitude":${MAP.lat}`) && html.includes(`"longitude":${MAP.lng}`));
 });
 
-for (const [lang, paths] of [["hi", ["index.html", "contact/index.html"]], ["en", ["en/index.html", "en/contact/index.html"]]]) {
-  for (const path of paths) {
-    test(`official links (${lang}, ${path}): every channel is listed, real link or "coming soon"`, () => {
-      const html = page(path), t = T[lang];
-      const section = html.slice(html.indexOf('id="links"'));
-      assert.ok(section.includes(t.linksTitle));
-      for (const l of OFFICIAL_LINKS) {
-        const item = section.match(new RegExp(`<li data-link="${l.key}">(.*?)</li>`))?.[1];
-        assert.ok(item, `${l.key} is listed`);
-        assert.ok(item.includes(t.linkNames[l.key]));
-        if (l.url && l.confirmed) assert.ok(item.includes(`href="${l.url}"`) && !item.includes(t.linkSoon));
-        else assert.ok(item.includes(t.linkSoon) && !item.includes("href="), `${l.key} has no link until confirmed`);
-      }
-      assert.ok(section.includes(`href="mailto:${EMAIL}"`));
-    });
-  }
+for (const [lang, path] of [["hi", "index.html"], ["hi", "donate/index.html"], ["en", "en/index.html"], ["en", "en/contact/index.html"], ["hi", "privacy/index.html"], ["hi", "404.html"]]) {
+  test(`footer icons (${path}): every channel has an icon, linked only once confirmed`, () => {
+    const html = page(path), t = T[lang];
+    const footer = html.slice(html.indexOf("<footer"));
+    for (const l of OFFICIAL_LINKS) {
+      const item = footer.match(new RegExp(`<li data-link="${l.key}">(.*?)</li>`))?.[1];
+      assert.ok(item, `${l.key} is in the footer`);
+      assert.ok(item.includes("<svg"), `${l.key} has an icon`);
+      assert.ok(item.includes(`aria-label="${t.linkNames[l.key]}`), `${l.key} is named for screen readers`);
+      if (l.url && l.confirmed) assert.ok(item.includes(`href="${l.url}"`));
+      else assert.ok(item.includes(t.linkSoon) && !item.includes("href="), `${l.key} has no link until confirmed`);
+    }
+    assert.ok(footer.includes(`href="mailto:${EMAIL}"`));
+  });
 }
+
+test("there is no official links section in the page body", () => {
+  for (const p of ["index.html", "en/contact/index.html"]) assert.ok(!page(p).includes('id="links"'));
+});
 
 test("the real site carries no preview marks", () => assert.ok(!page("contact/index.html").includes('class="todo"')));

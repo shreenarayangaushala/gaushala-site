@@ -34,21 +34,20 @@ export const MAP = {
 export const PHONE = { value: "", confirmed: false };
 
 /**
- * The Sansthan's official pages, shown on the home and contact pages in this order.
+ * The Sansthan's official pages, shown as icons in the footer of every page, in this order.
  * To put one live: paste its full address in `url` and set `confirmed: true`.
  *   facebook   https://www.facebook.com/<page>
  *   whatsapp   https://wa.me/91XXXXXXXXXX (the number with 91 in front, no spaces) or a channel link
  *   instagram  https://www.instagram.com/<name>/
  *   youtube    https://www.youtube.com/@<name>
- * `label` is the text people see for the link (for example "@narayangaushala"); left empty, the
- * address is shown. Until a link is confirmed the real site shows "coming soon" in its place.
+ * Until a link is confirmed the real site shows its icon without a link.
  */
 export const OFFICIAL_LINKS = [
-  { key: "facebook", url: "", label: "", confirmed: false },
-  { key: "whatsapp", url: "", label: "", confirmed: false },
-  { key: "instagram", url: "", label: "", confirmed: false },
-  { key: "youtube", url: "", label: "", confirmed: false },
-  { key: "email", url: `mailto:${EMAIL}`, label: EMAIL, confirmed: true },
+  { key: "facebook", url: "", confirmed: false },
+  { key: "whatsapp", url: "", confirmed: false },
+  { key: "instagram", url: "", confirmed: false },
+  { key: "youtube", url: "", confirmed: false },
+  { key: "email", url: `mailto:${EMAIL}`, confirmed: true },
 ];
 
 /** Taken from the 2026 draft site. Must be checked against the passbook before going live. */
@@ -178,8 +177,7 @@ export const T = {
     emailTitle: "ईमेल",
     phoneTitle: "मोबाइल",
     phoneMissing: "मोबाइल नंबर अभी नहीं दिया गया",
-    linksTitle: "आधिकारिक लिंक",
-    linksIntro: "संस्थान के आधिकारिक पेज और संपर्क नीचे दिए हैं।",
+    linksTitle: "सोशल मीडिया और ईमेल",
     linkNames: { facebook: "फेसबुक", whatsapp: "व्हाट्सऐप", instagram: "इंस्टाग्राम", youtube: "यूट्यूब", email: "ईमेल" },
     linkSoon: "जल्द आ रहा है",
 
@@ -305,8 +303,7 @@ export const T = {
     emailTitle: "Email",
     phoneTitle: "Mobile",
     phoneMissing: "Mobile number not given yet",
-    linksTitle: "Official links",
-    linksIntro: "The Sansthan's official pages and contacts are listed below.",
+    linksTitle: "Social media and email",
     linkNames: { facebook: "Facebook", whatsapp: "WhatsApp", instagram: "Instagram", youtube: "YouTube", email: "Email" },
     linkSoon: "Coming soon",
 
