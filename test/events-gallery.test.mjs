@@ -1,11 +1,11 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { T } from "../content/site.mjs";
+import { BANK, T, UPI } from "../content/site.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -13,11 +13,12 @@ const made = [];
 after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 /** Builds the site into a throwaway folder and returns a reader for its pages. */
-function build({ preview = false, fixtures = false, date = "2027-03-01" } = {}) {
+function build({ preview = false, fixtures = false, site = "", date = "2027-03-01" } = {}) {
   const out = mkdtempSync(join(tmpdir(), "gaushala-site-"));
   made.push(out);
   const env = { ...process.env, SITE_OUT: out, BUILD_DATE: date };
   if (fixtures) Object.assign(env, { EVENTS_FILE: join(HERE, "fixtures/events.mjs"), GALLERY_FILE: join(HERE, "fixtures/gallery.mjs"), SITE_FILE: join(HERE, "fixtures/site.mjs") });
+  if (site) env.SITE_FILE = join(HERE, "fixtures", site);
   execFileSync("node", ["build.mjs", ...(preview ? ["--preview"] : [])], { cwd: ROOT, env });
   return (p) => readFileSync(join(out, p), "utf8");
 }
@@ -26,6 +27,7 @@ const between = (html, from, to) => html.slice(html.indexOf(from), to ? html.ind
 const live = build();
 const preview = build({ preview: true, date: "2027-01-01" });
 const full = build({ fixtures: true });
+const bare = build({ site: "site-unconfirmed.mjs" });
 
 test("every page links to Events and Gallery in its own language", () => {
   for (const [lang, path, pre] of [["hi", "index.html", ""], ["en", "en/index.html", "/en"], ["en", "en/donate/index.html", "/en"]]) {
@@ -103,13 +105,20 @@ test("the home page leads with the gaushala, then how to help, then events and p
 
 test("the donate page gives directions, and UPI, bank, WhatsApp and phone only once confirmed", () => {
   for (const [lang, p] of [["hi", "donate/index.html"], ["en", "en/donate/index.html"]]) {
-    const t = T[lang], now = live(p), later = full(p);
+    const t = T[lang], now = bare(p), later = full(p);
     for (const html of [now, later]) assert.ok(html.includes("https://www.google.com/maps/dir/"));
     for (const x of [t.upiTitle, t.bankLabels.number, t.askWhatsapp, t.askCall]) assert.ok(!now.includes(x) && later.includes(x), x);
     assert.ok(now.includes(t.bankAsk) && !later.includes(t.bankAsk));
     assert.ok(later.includes("upi://pay?pa=test%40upi&amp;pn=") && later.includes('src="/media/test-qr.png"'));
     assert.equal(later.split(t.bankAfter).length - 1, 1);
   }
+});
+
+test("the live donate page carries the details in content/site.mjs, and the QR picture is there", () => {
+  const html = live("en/donate/index.html");
+  for (const x of [UPI.id, BANK.accountNumber, BANK.ifsc]) assert.ok(html.includes(x), x);
+  assert.ok(existsSync(join(ROOT, "static", UPI.qr)));
+  assert.equal(html.includes(`<dt>${T.en.bankLabels.name}</dt>`), Boolean(BANK.accountNameHi && BANK.accountNameEn));
 });
 
 test("the gallery shows confirmed photos and videos", () => {
