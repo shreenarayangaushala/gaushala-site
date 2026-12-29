@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+/**
+ * Builds the public site into dist/. No dependencies: plain HTML, one CSS file, no JavaScript.
+ *
+ *   node build.mjs            the real site (facts that are not confirmed are left out)
+ *   node build.mjs --preview  for checking: unconfirmed facts are shown with a mark, and
+ *                             search engines are told to stay away
+ */
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { BANK, EMAIL, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
+import { POLICIES, UPDATED, EMAIL as PRIVACY_EMAIL } from "./content/privacy.mjs";
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const OUT = join(ROOT, "dist");
+const PREVIEW = process.argv.includes("--preview");
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const todo = (t) => (PREVIEW ? ` <span class="todo">${esc(t.toConfirm)}</span>` : "");
+const mail = (addr) => `<a class="email" href="mailto:${esc(addr)}">${esc(addr)}</a>`;
+
+/** Page paths, the same in both languages apart from the /en prefix. */
+const PATHS = { home: "/", donate: "/donate/", contact: "/contact/", privacy: "/privacy/" };
+const url = (lang, key) => (key === "privacy" || lang === "hi" ? PATHS[key] : `/en${PATHS[key]}`);
+
+function layout(t, key, { title, description, body }) {
+  const other = t.lang === "hi" ? "en" : "hi";
+  const canonical = SITE_URL + url(t.lang, key);
+  const nav = ["home", "donate", "contact"]
+    .map((k) => `<li><a href="${url(t.lang, k)}"${k === key ? ' aria-current="page"' : ""}>${esc(t.nav[k])}</a></li>`)
+    .join("");
+  const alternates = key === "privacy" || key === "404" ? "" : `
+<link rel="alternate" hreflang="hi" href="${SITE_URL + url("hi", key)}">
+<link rel="alternate" hreflang="en" href="${SITE_URL + url("en", key)}">
+<link rel="alternate" hreflang="x-default" href="${SITE_URL + url("hi", key)}">`;
+  return `<!doctype html>
+<html lang="${t.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+${PREVIEW || key === "404" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}${alternates}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(t.org)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}">
+<meta name="theme-color" content="#1e2a5e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/tiro-devanagari-hindi-${t.lang === "hi" ? "devanagari" : "latin"}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">${esc(t.skip)}</a>
+${PREVIEW ? '<div class="previewbar">Preview · जांच के लिए · not the live site</div>' : ""}
+<header class="top"><div class="wrap">
+<a class="brand" href="${t.home}">${esc(t.org)}</a>
+<nav aria-label="${t.lang === "hi" ? "मुख्य" : "Main"}"><ul>${nav}<li><a class="lang" lang="${other}" hreflang="${other}" href="${url(other, key === "404" ? "home" : key)}">${esc(t.otherLang)}</a></li></ul></nav>
+</div></header>
+<main id="main">
+${body}
+</main>
+<footer class="bootee"><div class="wrap">
+<div>
+<p class="name">${esc(t.org)}</p>
+<p>${esc(t.place)} 344704</p>
+<p class="small">${esc(t.footReg)} ${esc(REGISTRATION.number)}</p>
+</div>
+<div>
+<ul><li><a href="${url(t.lang, "donate")}">${esc(t.nav.donate)}</a></li><li><a href="${url(t.lang, "contact")}">${esc(t.nav.contact)}</a></li><li><a href="${PATHS.privacy}">${esc(t.privacyTitle)}</a></li></ul>
+<p class="small">© ${new Date().getFullYear()} ${esc(t.footRights)}</p>
+</div>
+</div></footer>
+</body>
+</html>
+`;
+}
+
+function smallCover(t, title, lede) {
+  return `<div class="bootee cover small"><div class="wrap">
+<p class="invocation" lang="hi">${esc(t.invocation)}</p>
+<h1>${esc(title)}</h1>
+${lede ? `<p class="lede">${esc(lede)}</p>` : ""}
+</div></div>`;
+}
+
+function ledger(title, rows, mark = "") {
+  return `<div class="ledger"><h3>${esc(title)}${mark}</h3><dl>
+${rows.map(([k, v, cls]) => `<div><dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd></div>`).join("\n")}
+</dl></div>`;
+}
+
+function home(t) {
+  const body = `<div class="bootee cover"><div class="wrap">
+<p class="invocation" lang="hi">${esc(t.invocation)}</p>
+<h1>${esc(t.org)}</h1>
+<p class="place">${esc(t.place)}</p>
+<div class="rule" aria-hidden="true"></div>
+<p class="welcome">${esc(t.welcome)}</p>
+<p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a><a class="btn ghost" href="${url(t.lang, "contact")}">${esc(t.ctaContact)}</a></p>
+</div></div>
+
+<section><div class="wrap about">
+<div><h2>${esc(t.aboutTitle)}</h2><div class="prose">${t.about.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
+${ledger(t.regTitle, t.reg)}
+</div></section>
+
+<section class="white"><div class="wrap">
+<h2>${esc(t.workTitle)}</h2>
+<ul class="grid4">${t.work.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ul>
+</div></section>
+
+<section><div class="wrap">
+<h2>${esc(t.helpTitle)}</h2>
+<div class="grid2">${t.help.map(([h, p, k, more]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><a class="more" href="${url(t.lang, k)}">${esc(more)} →</a></div>`).join("")}</div>
+</div></section>`;
+  return layout(t, "home", { title: t.homeTitle, description: t.homeDesc, body });
+}
+
+function donate(t) {
+  const hi = t.lang === "hi";
+  const L = t.bankLabels;
+  const showBank = BANK.confirmed || PREVIEW;
+  const bank = showBank
+    ? `${ledger(t.bankTitle, [
+        [L.name, hi ? BANK.accountNameHi : BANK.accountNameEn],
+        [L.number, BANK.accountNumber, "figure"],
+        [L.ifsc, BANK.ifsc, "figure"],
+        [L.bank, hi ? BANK.bankHi : BANK.bankEn],
+        [L.branch, hi ? BANK.branchHi : BANK.branchEn],
+      ], BANK.confirmed ? "" : todo(t))}
+<p class="note">${esc(t.bankAfter)} ${mail(EMAIL)}</p>`
+    : `<div class="card"><h3>${esc(t.bankTitle)}</h3><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div>`;
+  const body = `${smallCover(t, t.donateTitle, t.donateIntro)}
+<section><div class="wrap narrow stack">
+<div class="card"><h3>${esc(t.officeTitle)}</h3><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address></div>
+<div>${bank}</div>
+<p class="note">${esc(t.privacyNote)} <a href="${PATHS.privacy}">${esc(t.privacyLink)}</a>${hi ? " " : ""}${esc(t.privacyNoteEnd)}</p>
+</div></section>`;
+  return layout(t, "donate", { title: `${t.donateTitle} · ${t.orgShort}`, description: t.donateDesc, body });
+}
+
+function contact(t) {
+  const phone = PHONE.value && (PHONE.confirmed || PREVIEW)
+    ? `<div class="card"><h3>${esc(t.phoneTitle)}${PHONE.confirmed ? "" : todo(t)}</h3><p><a class="email" href="tel:${esc(PHONE.value.replace(/[^+\d]/g, ""))}">${esc(PHONE.value)}</a></p></div>`
+    : PREVIEW ? `<div class="card"><h3>${esc(t.phoneTitle)}${todo(t)}</h3><p>${esc(t.phoneMissing)}</p></div>` : "";
+  const body = `${smallCover(t, t.contactTitle, "")}
+<section><div class="wrap"><div class="grid2" style="margin-top:0">
+<div class="card"><h3>${esc(t.addressTitle)}</h3><address>${t.address.map(esc).join("<br>")}</address></div>
+<div class="card"><h3>${esc(t.emailTitle)}</h3><p>${mail(EMAIL)}</p></div>
+${phone}
+</div></div></section>`;
+  return layout(t, "contact", { title: `${t.contactTitle} · ${t.orgShort}`, description: t.contactDesc, body });
+}
+
+/** One page, both languages, as in the management app: Meta and donors read the same text. */
+function privacy() {
+  const t = T.hi;
+  const articles = POLICIES.map((p) => `<article lang="${p.lang}">
+<p class="org">${esc(p.org)}</p><p class="meta">${esc(p.place)}</p>
+<h2>${esc(p.title)}</h2><p class="meta">${esc(p.updated)}: ${UPDATED}</p>
+<p>${esc(p.intro)}</p>
+${p.parts.map((part) => `<h3>${esc(part.title)}</h3><ul>${part.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("\n")}
+<p>${esc(p.contact)}: ${mail(PRIVACY_EMAIL)}</p>
+</article>`).join("\n");
+  const body = `${smallCover(t, "गोपनीयता नीति / Privacy policy", "")}
+<section><div class="wrap"><div class="policy">${articles}</div></div></section>`;
+  return layout(t, "privacy", { title: "गोपनीयता नीति / Privacy policy · नारायण गौशाला", description: POLICIES[0].intro, body });
+}
+
+function notFound() {
+  const t = T.hi, e = T.en;
+  const body = `${smallCover(t, `${t.notFoundTitle} / ${e.notFoundTitle}`, "")}
+<section><div class="wrap stack">
+<p>${esc(t.notFoundText)} <a href="/">${esc(t.notFoundLink)}</a></p>
+<p lang="en">${esc(e.notFoundText)} <a href="/en/">${esc(e.notFoundLink)}</a></p>
+</div></section>`;
+  return layout(t, "404", { title: `${t.notFoundTitle} · ${t.orgShort}`, description: t.notFoundText, body });
+}
+
+function write(path, html) {
+  const file = join(OUT, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+cpSync(join(ROOT, "static"), OUT, { recursive: true });
+writeFileSync(join(OUT, "styles.css"), readFileSync(join(ROOT, "src/styles.css")));
+
+const pages = [];
+for (const t of [T.hi, T.en]) {
+  for (const [key, make] of [["home", home], ["donate", donate], ["contact", contact]]) {
+    const p = url(t.lang, key);
+    write(join(p, "index.html"), make(t));
+    pages.push(p);
+  }
+}
+write("privacy/index.html", privacy());
+pages.push(PATHS.privacy);
+write("404.html", notFound());
+
+writeFileSync(join(OUT, "robots.txt"), PREVIEW ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map((p) => `<url><loc>${SITE_URL}${p}</loc></url>`).join("\n")}
+</urlset>
+`);
+
+console.log(`${PREVIEW ? "Preview" : "Live"} build: ${pages.length + 1} pages in dist/`);
+if (!PREVIEW) {
+  if (!BANK.confirmed) console.log("  Left out: bank details (not confirmed)");
+  if (!PHONE.confirmed || !PHONE.value) console.log("  Left out: mobile number (not given or not confirmed)");
+}

@@ -1,0 +1,12 @@
+{
+  "name": "gaushala-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Public website of Shree Narayan Gaushala Sansthan (shreenarayangaushala.org)",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --preview && python3 -m http.server 4321 --directory dist",
+    "test": "node --test"
+  }
+}
