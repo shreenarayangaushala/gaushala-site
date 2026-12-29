@@ -86,8 +86,21 @@ test("the UPI id has a row of its own on Home and Donate, so the QR code cannot 
   for (const p of ["index.html", "donate/index.html", "en/index.html", "en/donate/index.html"]) {
     assert.match(page(p), /<\/div>\n<p class="upiid">[^<]+<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
   }
-  const css = page("styles.css");
-  assert.ok(css.includes('"say scan" 1fr "id id" auto') && css.includes('"open scan" 1fr "id id" auto'));
+});
+
+test("the home page gives by UPI at the top, before the story of the gaushala, with the QR code", () => {
+  for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
+    const html = page(p), at = html.indexOf('class="wrap give"');
+    assert.ok(at > 0 && at < html.indexOf(T[lang].aboutTitle));
+    assert.ok(html.slice(at, html.indexOf('class="quick"')).includes('class="qr"'));
+  }
+});
+
+test("the UPI, bank and contact boxes have the printed border", () => {
+  assert.match(page("donate/index.html"), /class="panel upi framed haldi"/);
+  assert.match(page("donate/index.html"), /class="ledger framed"/);
+  assert.match(page("contact/index.html"), /class="panel leaf framed green-edge"/);
+  for (const c of ["neel", "haldi", "green"]) assert.ok(page("styles.css").includes(`/art/frame-${c}.svg`) && existsSync(join(ROOT, "static/art", `frame-${c}.svg`)));
 });
 
 test("on phones the bar at the bottom has donate, call and WhatsApp", () => {

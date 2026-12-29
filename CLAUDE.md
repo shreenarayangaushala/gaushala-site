@@ -43,6 +43,7 @@ land at night. Below the scene the information stays compact and calm.
 - In the information, each colour has one job: haldi for giving, green for visiting, indigo for records.
 - Tiro Devanagari Hindi for headings (weight 400 only), IBM Plex Sans Devanagari for text.
 - Reuse the existing parts: `.scene` with `.hero` or `.cover`, `.quick`, `.work`, `.panel` in a `.pair`, `upiPanel()`,
+  `.framed` (the ajrakh printed border: haldi for giving, indigo for records, green for visiting),
   `.ledger` table and its flat form `.strip`, `.notyet`, `.event`, `.tile`, `.btn`.
 - The UPI id and the account number must always be readable in full: never beside something that can cover them.
 - Keep it compact and full: on a desktop, facts sit side by side. No page that is mostly empty.

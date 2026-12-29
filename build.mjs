@@ -190,7 +190,7 @@ const waMark = () => `<svg class="mark" width="34" height="34" viewBox="0 0 24 2
  */
 function upiPanel(t, { level, title, text, more = "", size }) {
   const link = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
-  return `<div class="panel haldi upi${more ? " brief" : ""}"><div class="say"><h${level}>${esc(title)}${UPI.confirmed ? "" : todo(t)}</h${level}><p>${esc(text)}</p></div>
+  return `<div class="panel upi framed haldi${more ? " brief" : ""}"><div class="say"><h${level}>${esc(title)}${UPI.confirmed ? "" : todo(t)}</h${level}><p>${esc(text)}</p></div>
 <p class="upiid">${esc(UPI.id)}</p>
 <p class="actions"><a class="btn neel phone" href="${esc(link)}">${esc(t.upiOpen)}</a>${more}</p>
 <div class="scan"><p class="phone">${esc(t.upiQrNote)}</p><img class="qr" src="${esc(UPI.qr)}" width="${size}" height="${size}" alt="${esc(t.upiQrAlt)}"></div></div>`;
@@ -211,7 +211,7 @@ function work(t) {
 /** How to come and see: green is the colour of visiting on every page. */
 function visit(t) {
   const [, text] = t.help[1];
-  return `<div class="panel green visit"><div><h2>${esc(t.help[1][0])}</h2><p>${esc(text)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn light" href="${esc(MAP.directions)}" rel="noopener">${esc(t.quickWay)}</a></p></div>${near(t, 5)}</div>`;
+  return `<div class="panel green visit framed"><div><h2>${esc(t.help[1][0])}</h2><p>${esc(text)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn light" href="${esc(MAP.directions)}" rel="noopener">${esc(t.quickWay)}</a></p></div>${near(t, 5)}</div>`;
 }
 const near = (t, count) => `<ul class="near">${t.reachRows.slice(0, count).map(([place, far]) => `<li><b>${esc(place)}</b> <span>${esc(far.split(" · ")[0])}</span></li>`).join("")}</ul>`;
 
@@ -224,9 +224,21 @@ ${visit(t)}
 }
 
 function ledger(title, rows, mark = "", foot = "") {
-  return `<div class="ledger"><h3>${esc(title)}${mark}</h3><dl>
+  return `<div class="ledger framed"><h3>${esc(title)}${mark}</h3><dl>
 ${rows.map(([k, v, cls]) => `<div><dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v).replaceAll("/", "/<wbr>")}</dd></div>`).join("\n")}
 </dl>${foot}</div>`;
+}
+
+/** The bank account, on the home page and on Donate. Only for use when showBank is true. */
+function bankLedger(t, foot) {
+  const hi = t.lang === "hi", L = t.bankLabels;
+  return ledger(t.bankTitle, [
+    ...(BANK.accountNameHi && BANK.accountNameEn ? [[L.name, hi ? BANK.accountNameHi : BANK.accountNameEn]] : []),
+    [L.number, BANK.accountNumber, "figure"],
+    [L.ifsc, BANK.ifsc, "figure"],
+    [L.bank, hi ? BANK.bankHi : BANK.bankEn],
+    [L.branch, hi ? BANK.branchHi : BANK.branchEn],
+  ], BANK.confirmed ? "" : todo(t), foot);
 }
 
 function dateParts(iso, lang) {
@@ -308,7 +320,8 @@ function home(t) {
     [drawn("way"), MAP.directions, t.quickWay, t.quickWayFrom, "visit"],
     [drawn("accounts"), "#registration", t.quickReg, REGISTRATION.number, "record"],
   ].filter(Boolean);
-  const body = `<div class="scene hero">
+  const give = showUpi ? upiPanel(t, { level: 2, title: t.upiHome, text: t.donateIntro, more: `<a class="btn line" href="${url(t.lang, "donate")}">${esc(t.otherWays)}</a>`, size: 210 }) : "";
+  const body = `<div class="opening${give ? " gives" : ""}"><div class="scene hero">
 <div class="sky"></div><div class="glow"></div>
 <div class="picture" role="img" aria-label="${esc(t.artAlt)}">
 <div class="birds">${BIRD.repeat(5)}</div>
@@ -323,6 +336,7 @@ function home(t) {
 <p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a>${telUrl ? `<a class="btn ghost" href="${esc(telUrl)}">${drawn("call")}<span><span class="vh">${esc(t.askCall)}: </span>${esc(PHONE.value)}</span></a>` : ""}</p>
 </div>
 </div>
+${give && `<div class="wrap give">${give}</div>`}</div>
 <div class="wrap"><ul class="quick">${quick.map(([icon, href, name, text, job]) => `<li class="${job}"><a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${icon}<span><b>${esc(name)}</b><span>${esc(text).replaceAll("/", "/<wbr>")}</span></span></a></li>`).join("")}</ul></div>
 
 <section><div class="wrap">
@@ -338,8 +352,8 @@ ${work(t)}
 <h2>${esc(t.helpTitle)}</h2>
 <div class="pair">${t.help.map(([h, p, k, more]) => {
     const link = (cls) => `<a class="btn ${cls}" href="${url(t.lang, k)}">${esc(more)}</a>`;
-    if (k === "donate" && showUpi) return upiPanel(t, { level: 3, title: h, text: p, more: link("line"), size: 170 });
-    return `<div class="panel ${k === "donate" ? "haldi" : "green"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions">${link(k === "donate" ? "neel" : "light")}</p></div>${k === "contact" ? near(t, 5) : ""}</div>`;
+    if (k === "donate" && showBank) return bankLedger(t, `<p class="foot">${link("haldi")}</p>`);
+    return `<div class="panel ${k === "donate" ? "haldi" : "green framed"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions">${link(k === "donate" ? "neel" : "light")}</p></div>${k === "contact" ? near(t, 5) : ""}</div>`;
   }).join("")}</div>
 </div></section>${upcoming.length ? `
 
@@ -401,15 +415,8 @@ ${sections || soon}`;
 
 function donate(t) {
   const hi = t.lang === "hi";
-  const L = t.bankLabels;
   const bank = showBank
-    ? ledger(t.bankTitle, [
-        ...(BANK.accountNameHi && BANK.accountNameEn ? [[L.name, hi ? BANK.accountNameHi : BANK.accountNameEn]] : []),
-        [L.number, BANK.accountNumber, "figure"],
-        [L.ifsc, BANK.ifsc, "figure"],
-        [L.bank, hi ? BANK.bankHi : BANK.bankEn],
-        [L.branch, hi ? BANK.branchHi : BANK.branchEn],
-      ], BANK.confirmed ? "" : todo(t), `<p class="foot">${esc(t.quickReg)} · ${esc(t.footReg)} <b>${esc(REGISTRATION.number)}</b></p>`)
+    ? bankLedger(t, `<p class="foot">${esc(t.quickReg)} · ${esc(t.footReg)} <b>${esc(REGISTRATION.number)}</b></p>`)
     : `<div class="panel records"><div><h2>${esc(t.bankTitle)}</h2><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div></div>`;
   const upi = showUpi
     ? upiPanel(t, { level: 2, title: t.upiTitle, text: t.upiText, size: 250 })
@@ -449,7 +456,7 @@ function contact(t) {
   const body = `${smallCover(t, t.contactTitle, t.place, "road")}
 <section id="reach"><div class="wrap">
 <div class="find">
-<div class="panel leaf"><div>
+<div class="panel leaf framed green-edge"><div>
 <dl class="facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
 ${ask ? `<p class="actions">${ask}</p>` : ""}
 </div></div>
