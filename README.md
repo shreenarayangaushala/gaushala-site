@@ -36,3 +36,8 @@ under the Open Font License and are kept in `static/fonts`.
 The site is hosted on GitHub Pages. Every push to `main` builds it and puts it live in about a
 minute (`.github/workflows/deploy.yml`). The domain's DNS at GoDaddy points to GitHub: four `A`
 records on `@` and a `CNAME` on `www`. The email records (MX, TXT) are separate; do not touch them.
+
+## Google
+
+The site is registered in Google Search Console. `static/google148c89b340f68e2a.html` proves
+ownership to Google: do not delete it. The sitemap Google reads is `/sitemap.xml`, made by the build.
