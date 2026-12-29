@@ -13,6 +13,12 @@ the same as the one in the management app.
 Write only what is true and checked. A fact marked `confirmed: false` (bank details, mobile number)
 is shown in the preview with a "to confirm" mark and is left out of the real site.
 
+## Official links (Facebook, WhatsApp, Instagram, YouTube, email)
+
+The home and contact pages end with an "Official links" section. The list is `OFFICIAL_LINKS` in
+`content/site.mjs`. A channel with no address, or one not yet confirmed, shows "coming soon" on the
+real site. To put one live, paste its address in `url` and set `confirmed: true`.
+
 ## Map and how to reach
 
 The contact page shows a snapshot of the gaushala's Google Maps listing (`static/map.webp`) and the

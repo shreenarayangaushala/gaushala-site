@@ -172,6 +172,13 @@ section.white .card { background: var(--kagaz-50); }
 
 .stack > * + * { margin-top: 1.25rem; }
 .narrow { max-width: 44rem; }
+.links { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+.links li { flex: 1 1 10.5rem; background: #fff; border: 1px solid var(--kagaz-200); border-radius: var(--radius-panel); padding: 1rem 1.2rem 1.1rem; }
+section.white .links li { background: var(--kagaz-50); }
+.links li[data-link="email"] { flex-basis: 18rem; }
+.links p { margin-top: 0.3rem; }
+.links .email { font-size: 0.92rem; }
+.links .soon { color: var(--kagaz-700); font-style: italic; }
 .note { margin-top: 1rem; color: var(--kagaz-700); }
 .email { font-weight: 600; overflow-wrap: anywhere; }
 

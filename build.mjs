@@ -9,7 +9,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALSO_KNOWN_AS, BANK, EMAIL, MAP, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
+import { ALSO_KNOWN_AS, BANK, EMAIL, MAP, OFFICIAL_LINKS, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
 import { POLICIES, UPDATED, EMAIL as PRIVACY_EMAIL } from "./content/privacy.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -51,6 +51,8 @@ function jsonLd(t) {
     hasMap: MAP.link,
   };
   if (PHONE.value && PHONE.confirmed) org.telephone = PHONE.value;
+  const sameAs = OFFICIAL_LINKS.filter((l) => l.confirmed && /^https:/.test(l.url)).map((l) => l.url);
+  if (sameAs.length) org.sameAs = sameAs;
   const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL + "/", name: t.org, alternateName: t.orgShort, inLanguage: ["hi", "en"], publisher: { "@id": `${SITE_URL}/#org` } };
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site] }).replace(/</g, "\\u003c");
 }
@@ -131,6 +133,26 @@ ${rows.map(([k, v, cls]) => `<div><dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"`
 </dl></div>`;
 }
 
+/**
+ * The official pages. A link that is filled in and confirmed is a real link; one that is filled in
+ * but not confirmed is a link only in the preview; the rest say "coming soon".
+ */
+function officialLinks(t, white) {
+  const items = OFFICIAL_LINKS.map((l) => {
+    const show = l.url && (l.confirmed || PREVIEW);
+    const text = l.label || l.url.replace(/^(https?:\/\/|mailto:)/, "").replace(/\/$/, "");
+    const value = show
+      ? `<a class="email" href="${esc(l.url)}"${/^https?:/.test(l.url) ? ' rel="noopener"' : ""}>${esc(text)}</a>`
+      : `<span class="soon">${esc(t.linkSoon)}</span>`;
+    return `<li data-link="${l.key}"><h3>${esc(t.linkNames[l.key])}${l.confirmed ? "" : todo(t)}</h3><p>${value}</p></li>`;
+  }).join("");
+  return `<section${white ? ' class="white"' : ""} id="links"><div class="wrap">
+<h2>${esc(t.linksTitle)}</h2>
+<p class="note">${esc(t.linksIntro)}</p>
+<ul class="links">${items}</ul>
+</div></section>`;
+}
+
 function home(t) {
   const body = `<div class="bootee cover big"><div class="wrap">
 <p class="invocation" lang="hi">${esc(t.invocation)}</p>
@@ -154,7 +176,9 @@ ${ledger(t.regTitle, t.reg)}
 <section><div class="wrap">
 <h2>${esc(t.helpTitle)}</h2>
 <div class="grid2">${t.help.map(([h, p, k, more]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><a class="more" href="${url(t.lang, k)}">${esc(more)} →</a></div>`).join("")}</div>
-</div></section>`;
+</div></section>
+
+${officialLinks(t, true)}`;
   return layout(t, "home", { title: t.homeTitle, description: t.homeDesc, body });
 }
 
@@ -206,7 +230,9 @@ ${ledger(t.reachTableTitle, t.reachRows)}
 <p class="note">${esc(t.reachNote)}</p>
 </div>
 </div>
-</div></section>`;
+</div></section>
+
+${officialLinks(t, false)}`;
   return layout(t, "contact", { title: t.contactPageTitle, description: t.contactDesc, body });
 }
 
@@ -275,4 +301,6 @@ console.log(`${PREVIEW ? "Preview" : "Live"} build: ${pages.length + 1} pages in
 if (!PREVIEW) {
   if (!BANK.confirmed) console.log("  Left out: bank details (not confirmed)");
   if (!PHONE.confirmed || !PHONE.value) console.log("  Left out: mobile number (not given or not confirmed)");
+  const soon = OFFICIAL_LINKS.filter((l) => !l.url || !l.confirmed).map((l) => l.key);
+  if (soon.length) console.log(`  Shown as "coming soon": ${soon.join(", ")} (link not given or not confirmed)`);
 }
