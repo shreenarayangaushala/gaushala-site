@@ -21,7 +21,7 @@ for (const [lang, path] of [["hi", "contact/index.html"], ["en", "en/contact/ind
     assert.ok(!html.includes("map.webp"), "no snapshot picture");
     assert.ok(html.includes(`href="${MAP.link}"`));
     assert.ok(html.includes(MAP.directions.replace(/&/g, "&amp;")));
-    for (const [place, distance] of t.reachRows) assert.ok(html.includes(place) && html.includes(distance));
+    for (const [place, distance] of t.reachRows) assert.ok(html.includes(place) && distance.split(" · ").every((x) => html.includes(`<span>${x}</span>`)));
   });
 }
 
