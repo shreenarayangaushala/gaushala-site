@@ -30,3 +30,9 @@ The finished site is the `dist/` folder. Upload everything inside it to the web 
 Colours and fonts are the same as the management app: indigo (neel), turmeric (haldi), paper
 (kagaz); Tiro Devanagari Hindi for headings and IBM Plex Sans Devanagari for text. Both fonts are
 under the Open Font License and are kept in `static/fonts`.
+
+## How it goes live
+
+The site is hosted on GitHub Pages. Every push to `main` builds it and puts it live in about a
+minute (`.github/workflows/deploy.yml`). The domain's DNS at GoDaddy points to GitHub: four `A`
+records on `@` and a `CNAME` on `www`. The email records (MX, TXT) are separate; do not touch them.
