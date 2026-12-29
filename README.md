@@ -19,7 +19,8 @@ Events are in `content/events.mjs`: one entry per event with its date, name, pla
 in both languages. The next event is shown on the home page and all of them on the Events page. The
 site is rebuilt every night, so an event moves to "past events" by itself the day after it ends.
 
-While no event is confirmed, the real site says the date is to be announced. The sample entries in
+While no event is confirmed, the Events page says the date is to be
+announced and the home page leaves events out. The sample entries in
 the file are shown only in the preview.
 
 ## Photos and videos
@@ -29,14 +30,20 @@ languages. A video is either a YouTube video (give its id and a still picture) o
 `static/media/`. The first four photos are also shown on the home page. Keep each photo under about
 400 KB; use only pictures the gaushala took or may show.
 
-While there are no confirmed photos or videos, the real site shows empty frames that say they are
-coming. Until a page has something real on it, search engines are asked not to list it.
+While there are no confirmed photos or videos, the Gallery page says they are coming and the home
+page leaves them out. Until a page has something real on it, search engines are asked not to list it.
 
 ## Social media icons in the footer
 
 The footer of every page has icons for Facebook, WhatsApp, Instagram, YouTube and email. The list is
-`OFFICIAL_LINKS` in `content/site.mjs`. A channel with no address, or one not yet confirmed, shows
-its icon without a link. To put one live, paste its address in `url` and set `confirmed: true`.
+`OFFICIAL_LINKS` in `content/site.mjs`. A channel with no address, or one not yet confirmed, is
+left out of the real site. To put one live, paste its address in `url` and set `confirmed: true`.
+
+## UPI, bank and WhatsApp on the Donate page
+
+The Donate page shows each of these once it is confirmed in `content/site.mjs`: `UPI` (the id and the
+QR picture), `BANK`, `PHONE`, and a `https://wa.me/` WhatsApp link in `OFFICIAL_LINKS`. Until then it
+gives directions to the office and the email address.
 
 ## Map and how to reach
 

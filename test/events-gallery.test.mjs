@@ -17,7 +17,7 @@ function build({ preview = false, fixtures = false, date = "2027-03-01" } = {}) 
   const out = mkdtempSync(join(tmpdir(), "gaushala-site-"));
   made.push(out);
   const env = { ...process.env, SITE_OUT: out, BUILD_DATE: date };
-  if (fixtures) Object.assign(env, { EVENTS_FILE: join(HERE, "fixtures/events.mjs"), GALLERY_FILE: join(HERE, "fixtures/gallery.mjs") });
+  if (fixtures) Object.assign(env, { EVENTS_FILE: join(HERE, "fixtures/events.mjs"), GALLERY_FILE: join(HERE, "fixtures/gallery.mjs"), SITE_FILE: join(HERE, "fixtures/site.mjs") });
   execFileSync("node", ["build.mjs", ...(preview ? ["--preview"] : [])], { cwd: ROOT, env });
   return (p) => readFileSync(join(out, p), "utf8");
 }
@@ -35,17 +35,15 @@ test("every page links to Events and Gallery in its own language", () => {
   }
 });
 
-test("with nothing confirmed, the real site shows placeholders and no sample text", () => {
+test("with nothing confirmed, the real site says so once and shows no empty boxes or sample text", () => {
   for (const [lang, pre] of [["hi", ""], ["en", "en/"]]) {
     const t = T[lang];
     const home = live(`${pre}index.html`), ev = live(`${pre}events/index.html`), gal = live(`${pre}gallery/index.html`);
-    for (const html of [home, ev]) assert.ok(html.includes(t.eventsSoonHead) && html.includes(t.eventsSoon));
-    assert.ok(home.includes(t.nextEventTitle) && home.includes(t.galleryTitle));
+    assert.ok(ev.includes(t.eventsSoonHead) && ev.includes(t.eventsSoon));
+    assert.ok(!home.includes('id="events"') && !home.includes('id="gallery"'), "the home page leaves them out");
     assert.ok(!ev.includes(`<h2>${t.pastTitle}`));
-    assert.ok(gal.includes(t.gallerySoon));
-    assert.equal(gal.split(`<span>${t.photoSoon}</span>`).length - 1, 6);
-    assert.equal(gal.split(`<span>${t.videoSoon}</span>`).length - 1, 3);
-    assert.equal(home.split(`<span>${t.photoSoon}</span>`).length - 1, 4);
+    assert.equal(gal.split(t.gallerySoon).length - 1, 1);
+    for (const html of [home, gal]) assert.ok(!html.includes('class="frame'));
     for (const html of [home, ev, gal]) assert.ok(!/नमूना|Sample/.test(html), "sample text must not reach the real site");
   }
 });
@@ -95,6 +93,23 @@ test("search engines are told about confirmed upcoming events, and the pages are
   assert.ok(!html.includes("noindex") && !full("gallery/index.html").includes("noindex"));
   const sitemap = full("sitemap.xml");
   for (const p of ["/events/", "/en/events/", "/gallery/", "/en/gallery/"]) assert.ok(sitemap.includes(`<loc>https://shreenarayangaushala.org${p}</loc>`));
+});
+
+test("the home page leads with the gaushala, then how to help, then events and photos", () => {
+  const html = full("en/index.html"), t = T.en;
+  const order = [t.aboutTitle, t.workTitle, t.helpTitle, t.nextEventTitle, t.galleryTitle].map((x) => html.indexOf(`<h2>${x}</h2>`));
+  assert.ok(order.every((i, n) => i > (n ? order[n - 1] : 0)), String(order));
+});
+
+test("the donate page gives directions, and UPI, bank, WhatsApp and phone only once confirmed", () => {
+  for (const [lang, p] of [["hi", "donate/index.html"], ["en", "en/donate/index.html"]]) {
+    const t = T[lang], now = live(p), later = full(p);
+    for (const html of [now, later]) assert.ok(html.includes("https://www.google.com/maps/dir/"));
+    for (const x of [t.upiTitle, t.bankLabels.number, t.askWhatsapp, t.askCall]) assert.ok(!now.includes(x) && later.includes(x), x);
+    assert.ok(now.includes(t.bankAsk) && !later.includes(t.bankAsk));
+    assert.ok(later.includes("upi://pay?pa=test%40upi&amp;pn=") && later.includes('src="/media/test-qr.png"'));
+    assert.equal(later.split(t.bankAfter).length - 1, 1);
+  }
 });
 
 test("the gallery shows confirmed photos and videos", () => {

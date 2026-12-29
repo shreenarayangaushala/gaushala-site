@@ -46,7 +46,9 @@ h1, h2, h3, p, dl, dd, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: var(--neel-700); text-underline-offset: 0.2em; }
 a:hover { color: var(--neel-900); }
-:where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--haldi-500); outline-offset: 2px; }
+/* Keyboard focus: indigo on the light parts, turmeric on the indigo ones, so it shows clearly on both. */
+:where(a, button, summary, [tabindex]):focus-visible { outline: 3px solid var(--neel-700); outline-offset: 2px; }
+:where(.bootee) :where(a, button, [tabindex]):focus-visible { outline-color: var(--haldi-500); }
 
 .wrap { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
 
@@ -62,10 +64,19 @@ a:hover { color: var(--neel-900); }
 .top nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; }
 .top nav a { display: block; padding: 0.45rem 0.7rem; border-radius: var(--radius-control); color: var(--kagaz-700); text-decoration: none; font-weight: 500; }
 .top nav a:hover { background: var(--kagaz-100); color: var(--kagaz-900); }
-.top .brand { flex: 1 1 12rem; min-width: 0; }
-/* Phone: name and language switch on the first row, the links below. Wider: name, links, switch. */
-.top nav { order: 3; flex: 1 0 100%; margin-inline: -0.7rem; }
-@media (min-width: 760px) {
+.top .brand { flex: 1 1 12rem; min-width: 0; display: flex; align-items: center; min-height: 44px; }
+/* Phone and tablet: name and the other language on the first row, all five links on the second. Wider: name, links, switch. */
+.top nav { order: 3; flex: 1 0 100%; }
+@media (max-width: 959px) {
+  .top .wrap { flex-wrap: wrap; column-gap: 0.75rem; row-gap: 0; padding-block: 0.35rem 0; }
+  .top .brand { flex-basis: 0; font-size: 1.15rem; }
+  .top nav { margin-inline: -0.3rem; }
+  .top nav ul { justify-content: space-between; gap: 0; }
+  .top nav a { padding-inline: 0.3rem; font-size: 0.95rem; line-height: 1.8rem; }
+}
+@media (min-width: 480px) and (max-width: 959px) { .top nav ul { justify-content: flex-start; gap: 0 1.2rem; } }
+@media (max-width: 359px) { .top nav a { padding-inline: 0.2rem; font-size: 0.85rem; } .top nav { margin-inline: -0.2rem; } }
+@media (min-width: 960px) {
   .top { position: sticky; top: 0; z-index: 5; }
   .top nav { order: 0; flex: none; margin-inline: 0; }
 }
@@ -79,6 +90,14 @@ a:hover { color: var(--neel-900); }
 .top .langswitch a { position: relative; padding: 0.3rem 0.95rem; border-radius: 999px; text-align: center; font-size: 0.92rem; font-weight: 600; line-height: 1.6; color: var(--kagaz-700); box-shadow: none; white-space: nowrap; }
 .top .langswitch a:hover { background: none; color: var(--neel-800); }
 .top .langswitch a[aria-current="true"] { color: #fff; }
+/* The whole height of the switch can be pressed, not only the word. */
+.langswitch a::before { content: ""; position: absolute; inset: -0.35rem 0; }
+@media (max-width: 959px) {
+  .langswitch { display: block; padding: 0; background: none; border: 0; }
+    .top .langswitch a { display: grid; place-items: center; min-height: 44px; padding: 0 0.2rem; text-decoration: underline; color: var(--neel-700); }
+  .langswitch .thumb, .top .langswitch a[aria-current="true"] { display: none; }
+  .langswitch a::before { content: none; }
+}
 
 /* ---------- Cover: the indigo ledger cover with the block-print motif ---------- */
 .bootee {
@@ -158,7 +177,17 @@ section.white .ledger { background: var(--kagaz-50); }
 .card { background: #fff; border: 1px solid var(--kagaz-200); border-radius: var(--radius-panel); padding: 1.4rem 1.5rem 1.5rem; }
 section.white .card { background: var(--kagaz-50); }
 .card p { margin-top: 0.4rem; color: var(--kagaz-700); }
-.card .more { display: inline-block; margin-top: 0.9rem; font-weight: 600; }
+.card .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.4rem; font-weight: 600; }
+.card .actions, .stack > .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.card .actions { margin-top: 1.1rem; }
+.card h2 { font-size: 1.45rem; }
+.card h2 + p { margin-top: 1rem; }
+/* UPI: the id and the button, with the QR code beside them. The button opens an app, so only on phones. */
+.upi { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; justify-content: space-between; }
+.upi > div { flex: 1 1 15rem; }
+.upi img { width: 200px; height: 200px; object-fit: contain; }
+.card .upiid { font-size: 1.15rem; font-weight: 600; color: var(--kagaz-900); overflow-wrap: anywhere; }
+@media (min-width: 760px) { .actions.phone { display: none !important; } }
 .card address { margin-top: 0.4rem; font-style: normal; color: var(--kagaz-800); }
 
 /* How to reach: the live map across the page, then the directions beside the distances. */
@@ -197,7 +226,8 @@ section.white .event { background: var(--kagaz-50); }
   .datebox { justify-self: start; grid-auto-flow: column; align-items: baseline; gap: 0.5rem; min-height: 0; padding: 0.35rem 0.9rem; }
   .datebox .day { font-size: 1.7rem; }
 }
-.seeall { margin-top: 1.4rem; font-weight: 600; }
+.seeall { margin-top: 0.9rem; font-weight: 600; }
+.seeall a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Photos and videos ---------- */
 .tiles { margin-top: 2rem; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
@@ -240,17 +270,34 @@ section.white .frame.empty { background-color: var(--kagaz-50); }
 .policy li + li { margin-top: 0.3rem; }
 .policy p { margin-top: 1rem; }
 
+/* ---------- Donate button that stays in reach on phones ---------- */
+.donatebar { display: none; }
+@media (max-width: 759px) {
+  html { scroll-padding-bottom: 5.5rem; }
+  .donatebar { display: block; position: sticky; bottom: 0; z-index: 4; padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--kagaz-200); }
+  .donatebar .btn { display: block; text-align: center; }
+  /* The home cover has its own donate button: there the bar comes in once that has scrolled away. */
+  @supports (animation-timeline: scroll()) {
+    .donatebar.late { animation: bar-in linear both; animation-timeline: scroll(root); animation-range: 24rem 30rem; }
+  }
+}
+@keyframes bar-in { from { visibility: hidden; opacity: 0; transform: translateY(100%); } }
+@media print { .donatebar { display: none; } }
+
 /* ---------- Footer ---------- */
 footer { padding-block: 2.5rem; color: var(--neel-100); font-size: 0.95rem; }
 footer .wrap { display: grid; gap: 1.5rem 3rem; }
 @media (min-width: 720px) { footer .wrap { grid-template-columns: 1fr auto; align-items: end; } }
 footer .name { font-family: var(--font-display); font-size: 1.35rem; color: #fff; }
 footer .small { color: var(--neel-200); font-size: 0.9rem; }
-footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+footer ul:not(.social) { margin-inline: -0.45rem; }
+footer ul:not(.social) a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.45rem; }
 footer a { color: #fff; }
 footer a:hover { color: var(--haldi-400); }
 footer .social { gap: 0.6rem; margin-bottom: 1.1rem; }
 .social a, .social span { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.22); color: #fff; transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
+.social span { opacity: 0.45; }
 .social svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
 .social a:hover { background: var(--haldi-400); border-color: var(--haldi-400); color: var(--neel-900); transform: translateY(-2px); }
 @media (min-width: 720px) { footer .social { justify-content: flex-end; } footer .wrap > div:last-child { text-align: right; } footer .wrap > div:last-child ul { justify-content: flex-end; } }

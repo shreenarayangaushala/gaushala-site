@@ -40,7 +40,8 @@ export const PHONE = { value: "", confirmed: false };
  *   whatsapp   https://wa.me/91XXXXXXXXXX (the number with 91 in front, no spaces) or a channel link
  *   instagram  https://www.instagram.com/<name>/
  *   youtube    https://www.youtube.com/@<name>
- * Until a link is confirmed the real site shows its icon without a link.
+ * Until a link is confirmed the real site leaves its icon out. A confirmed https://wa.me/ link is also
+ * shown as a button on the Donate page.
  */
 export const OFFICIAL_LINKS = [
   { key: "facebook", url: "", confirmed: false },
@@ -62,6 +63,13 @@ export const BANK = {
   branchHi: "धोरीमन्ना",
   branchEn: "Dhorimanna",
 };
+
+/**
+ * UPI, shown on the Donate page. Fill in the id (e.g. "name@bank"), put the QR picture from the bank in
+ * `static/media/` and give its address in `qr` (e.g. "/media/upi-qr.png"). Both are needed. Set
+ * `confirmed` only after a small test payment has reached the gaushala's account.
+ */
+export const UPI = { id: "", qr: "", confirmed: false };
 
 export const T = {
   hi: {
@@ -135,6 +143,8 @@ export const T = {
     gallerySoon: "गौशाला के चित्र और वीडियो जल्द यहां लगाए जाएंगे।",
     photoSoon: "चित्र जल्द",
     videoSoon: "वीडियो जल्द",
+    galleryVisit: "तब तक गौशाला आकर गोवंश और काम को खुद देखें।",
+    galleryVisitLink: "पता और रास्ता देखें",
     galleryAll: "सभी चित्र और वीडियो देखें",
     watchVideo: "वीडियो देखें",
 
@@ -146,6 +156,13 @@ export const T = {
     officeText: "गौशाला आकर कार्यालय में दान दें और उसी समय रसीद लें।",
     bankTitle: "बैंक खाते में",
     bankLabels: { name: "खाते का नाम", number: "खाता संख्या", ifsc: "IFSC", bank: "बैंक", branch: "शाखा" },
+    upiTitle: "UPI से",
+    upiText: "किसी भी UPI ऐप से QR कोड स्कैन करें या इस UPI ID पर भेजें:",
+    upiOpen: "UPI ऐप खोलें",
+    upiQrAlt: "गौशाला को UPI से दान देने का QR कोड",
+    upiMissing: "UPI की जानकारी अभी नहीं दी गई",
+    askWhatsapp: "व्हाट्सऐप पर पूछें",
+    askCall: "फोन करें",
     bankAfter: "पैसे भेजने के बाद अपना नाम, राशि और तारीख इस ईमेल पर लिखें, ताकि आपकी रसीद बन सके:",
     bankAsk: "बैंक खाते की जानकारी के लिए गौशाला के कार्यालय से पूछें या इस ईमेल पर लिखें:",
     privacyNote: "आपकी जानकारी कैसे रखी जाती है, यह",
@@ -261,6 +278,8 @@ export const T = {
     gallerySoon: "Photos and videos of the gaushala will be put here soon.",
     photoSoon: "Photo coming soon",
     videoSoon: "Video coming soon",
+    galleryVisit: "Until then, come and see the cattle and the work for yourself.",
+    galleryVisitLink: "See the address and the way",
     galleryAll: "See all photos and videos",
     watchVideo: "Watch the video",
 
@@ -272,6 +291,13 @@ export const T = {
     officeText: "Give your donation at the office and take your receipt at once.",
     bankTitle: "Into the bank account",
     bankLabels: { name: "Account name", number: "Account number", ifsc: "IFSC", bank: "Bank", branch: "Branch" },
+    upiTitle: "By UPI",
+    upiText: "Scan the QR code with any UPI app, or send to this UPI ID:",
+    upiOpen: "Open your UPI app",
+    upiQrAlt: "QR code for donating to the gaushala by UPI",
+    upiMissing: "UPI details not given yet",
+    askWhatsapp: "Ask on WhatsApp",
+    askCall: "Call us",
     bankAfter: "After you send the money, write your name, the amount and the date to this email so that your receipt can be made:",
     bankAsk: "For the bank account details, ask at the gaushala office or write to:",
     privacyNote: "How your details are kept is set out in the",
