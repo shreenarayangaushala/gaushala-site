@@ -181,6 +181,12 @@ function donate(t) {
   return layout(t, "donate", { title: t.donatePageTitle, description: t.donateDesc, body });
 }
 
+/** Google's own embed address for a place: a live map with the listing's pin, in the page's language. */
+function mapEmbed(lang) {
+  const place = `!1s${encodeURIComponent(MAP.placeId)}!2s${encodeURIComponent(MAP.placeName)}`;
+  return `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d${MAP.span}!2d${MAP.lng}!3d${MAP.lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2${place}!5e0!3m2!1s${lang}!2sin`;
+}
+
 function contact(t) {
   const phone = PHONE.value && (PHONE.confirmed || PREVIEW)
     ? `<div class="card"><h3>${esc(t.phoneTitle)}${PHONE.confirmed ? "" : todo(t)}</h3><p><a class="email" href="tel:${esc(PHONE.value.replace(/[^+\d]/g, ""))}">${esc(PHONE.value)}</a></p></div>`
@@ -194,14 +200,16 @@ ${phone}
 
 <section class="white" id="reach"><div class="wrap">
 <h2>${esc(t.reachTitle)}</h2>
-<div class="reach">
 <figure class="map">
-<a href="${esc(MAP.link)}" rel="noopener"><img src="${MAP.image}" width="${MAP.width}" height="${MAP.height}" alt="${esc(t.mapAlt)}" decoding="async"></a>
-<figcaption>${esc(t.mapCredit)}: ${esc(MAP.credit)}</figcaption>
+<iframe src="${esc(mapEmbed(t.lang))}" title="${esc(t.mapTitle)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+<figcaption>${esc(t.mapHint)}</figcaption>
 </figure>
+<div class="reach">
 <div>
 <div class="prose">${t.reach.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
 <p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a><a class="btn line" href="${esc(MAP.link)}" rel="noopener">${esc(t.reachOpen)}</a></p>
+</div>
+<div>
 ${ledger(t.reachTableTitle, t.reachRows)}
 <p class="note">${esc(t.reachNote)}</p>
 </div>
