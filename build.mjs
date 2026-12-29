@@ -9,7 +9,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BANK, EMAIL, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
+import { ALSO_KNOWN_AS, BANK, EMAIL, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
 import { POLICIES, UPDATED, EMAIL as PRIVACY_EMAIL } from "./content/privacy.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -32,17 +32,25 @@ function langSwitch(t, key) {
 }
 
 function jsonLd(t) {
-  return JSON.stringify({
-    "@context": "https://schema.org",
+  const hi = t.lang === "hi";
+  const org = {
     "@type": "NGO",
+    "@id": `${SITE_URL}/#org`,
     name: t.org,
-    alternateName: t.lang === "hi" ? T.en.org : T.hi.org,
-    url: SITE_URL + t.home,
+    alternateName: [hi ? T.en.org : T.hi.org, ...ALSO_KNOWN_AS],
+    url: SITE_URL + "/",
+    logo: `${SITE_URL}/apple-touch-icon.png`,
+    image: `${SITE_URL}/og.png`,
+    description: t.homeDesc,
     email: EMAIL,
     foundingDate: "2020-02-13",
     identifier: REGISTRATION.number,
-    address: { "@type": "PostalAddress", addressLocality: t.lang === "hi" ? "रडू (चैनपुरा)" : "Radu (Chainpura)", addressRegion: t.lang === "hi" ? "राजस्थान" : "Rajasthan", postalCode: "344704", addressCountry: "IN" },
-  }).replace(/</g, "\\u003c");
+    areaServed: hi ? "बाड़मेर, राजस्थान" : "Barmer, Rajasthan",
+    address: { "@type": "PostalAddress", addressLocality: hi ? "रडू (चैनपुरा)" : "Radu (Chainpura)", addressRegion: hi ? "राजस्थान" : "Rajasthan", postalCode: "344704", addressCountry: "IN" },
+  };
+  if (PHONE.value && PHONE.confirmed) org.telephone = PHONE.value;
+  const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL + "/", name: t.org, alternateName: t.orgShort, inLanguage: ["hi", "en"], publisher: { "@id": `${SITE_URL}/#org` } };
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site] }).replace(/</g, "\\u003c");
 }
 
 function layout(t, key, { title, description, body }) {
@@ -68,8 +76,15 @@ ${PREVIEW || key === "404" ? '<meta name="robots" content="noindex">' : `<link r
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
+<meta property="og:locale" content="${t.lang === "hi" ? "hi_IN" : "en_IN"}">
+<meta property="og:image" content="${SITE_URL}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1e2a5e">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/tiro-devanagari-hindi-${t.lang === "hi" ? "devanagari" : "latin"}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">${key === "home" ? `\n<script type="application/ld+json">${jsonLd(t)}</script>` : ""}
 </head>
@@ -161,7 +176,7 @@ function donate(t) {
 <div>${bank}</div>
 <p class="note">${esc(t.privacyNote)} <a href="${PATHS.privacy}">${esc(t.privacyLink)}</a>${hi ? " " : ""}${esc(t.privacyNoteEnd)}</p>
 </div></section>`;
-  return layout(t, "donate", { title: `${t.donateTitle} · ${t.orgShort}`, description: t.donateDesc, body });
+  return layout(t, "donate", { title: t.donatePageTitle, description: t.donateDesc, body });
 }
 
 function contact(t) {
@@ -174,7 +189,7 @@ function contact(t) {
 <div class="card"><h3>${esc(t.emailTitle)}</h3><p>${mail(EMAIL)}</p></div>
 ${phone}
 </div></div></section>`;
-  return layout(t, "contact", { title: `${t.contactTitle} · ${t.orgShort}`, description: t.contactDesc, body });
+  return layout(t, "contact", { title: t.contactPageTitle, description: t.contactDesc, body });
 }
 
 /** One page, both languages, as in the management app: Meta and donors read the same text. */
@@ -226,9 +241,15 @@ pages.push(PATHS.privacy);
 write("404.html", notFound());
 
 writeFileSync(join(OUT, "robots.txt"), PREVIEW ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+const today = new Date().toISOString().slice(0, 10);
+const sitemapEntry = (lang, key) => {
+  const alt = key === "privacy" ? "" : ["hi", "en"].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL + url(l, key)}"/>`).join("") + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL + url("hi", key)}"/>`;
+  return `<url><loc>${SITE_URL + url(lang, key)}</loc><lastmod>${today}</lastmod>${alt}</url>`;
+};
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `<url><loc>${SITE_URL}${p}</loc></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${["home", "donate", "contact"].flatMap((k) => [sitemapEntry("hi", k), sitemapEntry("en", k)]).join("\n")}
+${sitemapEntry("hi", "privacy")}
 </urlset>
 `);
 

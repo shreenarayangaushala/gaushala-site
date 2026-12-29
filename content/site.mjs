@@ -8,6 +8,9 @@
 export const SITE_URL = "https://shreenarayangaushala.org";
 export const EMAIL = "superadmin@shreenarayangaushala.org";
 
+/** Other spellings people search for. Used only in the details search engines read. */
+export const ALSO_KNOWN_AS = ["Shri Narayan Gaushala", "Narayan Goshala", "Narayan Gaushala Radu", "नारायण गौशाला", "नारायण गोशाला", "श्री नारायण गोशाला रडू"];
+
 /** From the registration certificate (Cooperative Department, Rajasthan), 13-02-2020. */
 export const REGISTRATION = { number: "COOP/2020/BARMER/200178" };
 
@@ -41,8 +44,8 @@ export const T = {
     nav: { home: "मुख्य पृष्ठ", donate: "सहयोग", contact: "संपर्क" },
     toConfirm: "पुष्टि बाकी",
 
-    homeTitle: "श्री नारायण गौशाला संस्थान, रडू (चैनपुरा), बाड़मेर",
-    homeDesc: "श्री नारायण गौशाला संस्थान, रडू (चैनपुरा), जिला बाड़मेर, राजस्थान। गोवंश के आश्रय, चारा-पानी और देखभाल के लिए पंजीकृत संस्थान।",
+    homeTitle: "श्री नारायण गौशाला संस्थान, रडू (चैनपुरा), बाड़मेर | नारायण गौशाला",
+    homeDesc: "श्री नारायण गौशाला संस्थान, रडू (चैनपुरा), जिला बाड़मेर, राजस्थान की पंजीकृत गौशाला। गोवंश को आश्रय, चारा-पानी और देखभाल। दान और संपर्क की जानकारी।",
     welcome: "श्री नारायण गौशाला संस्थान, रडू (चैनपुरा) आपका हार्दिक स्वागत करता है।",
     ctaDonate: "सहयोग करें",
     ctaContact: "संपर्क करें",
@@ -76,6 +79,7 @@ export const T = {
     ],
 
     donateTitle: "सहयोग करें",
+    donatePageTitle: "गौशाला को दान दें · श्री नारायण गौशाला, रडू (बाड़मेर)",
     donateDesc: "श्री नारायण गौशाला संस्थान को दान कैसे दें: गौशाला कार्यालय में या बैंक खाते में। हर दान की रसीद दी जाती है।",
     donateIntro: "आपका दान गोवंश के चारे, पानी और देखभाल में लगता है। हर दान की रसीद दी जाती है।",
     officeTitle: "गौशाला के कार्यालय में",
@@ -89,6 +93,7 @@ export const T = {
     privacyNoteEnd: "में लिखा है।",
 
     contactTitle: "संपर्क",
+    contactPageTitle: "संपर्क और पता · श्री नारायण गौशाला, रडू (बाड़मेर)",
     contactDesc: "श्री नारायण गौशाला संस्थान का पता और ईमेल। रडू (चैनपुरा), जिला बाड़मेर, राजस्थान 344704।",
     addressTitle: "पता",
     emailTitle: "ईमेल",
@@ -117,8 +122,8 @@ export const T = {
     nav: { home: "Home", donate: "Donate", contact: "Contact" },
     toConfirm: "To confirm",
 
-    homeTitle: "Shree Narayan Gaushala Sansthan, Radu (Chainpura), Barmer",
-    homeDesc: "Shree Narayan Gaushala Sansthan, Radu (Chainpura), Barmer district, Rajasthan. A registered society that shelters, feeds and looks after cattle.",
+    homeTitle: "Shree Narayan Gaushala Sansthan, Radu (Chainpura), Barmer | Narayan Gaushala",
+    homeDesc: "Shree Narayan Gaushala Sansthan is the registered gaushala (cow shelter) of Radu (Chainpura), Barmer district, Rajasthan. Shelter, fodder and care for cattle. How to donate and contact.",
     welcome: "Welcome to Shree Narayan Gaushala Sansthan, Radu (Chainpura).",
     ctaDonate: "Donate",
     ctaContact: "Contact us",
@@ -152,6 +157,7 @@ export const T = {
     ],
 
     donateTitle: "Donate",
+    donatePageTitle: "Donate to the gaushala · Shree Narayan Gaushala, Radu (Barmer)",
     donateDesc: "How to donate to Shree Narayan Gaushala Sansthan: at the gaushala office or into the bank account. Every donation gets a receipt.",
     donateIntro: "Your donation pays for fodder, water and care for the cattle. Every donation gets a receipt.",
     officeTitle: "At the gaushala office",
@@ -165,6 +171,7 @@ export const T = {
     privacyNoteEnd: ".",
 
     contactTitle: "Contact",
+    contactPageTitle: "Contact and address · Shree Narayan Gaushala, Radu (Barmer)",
     contactDesc: "Address and email of Shree Narayan Gaushala Sansthan, Radu (Chainpura), Barmer district, Rajasthan 344704.",
     addressTitle: "Address",
     emailTitle: "Email",
