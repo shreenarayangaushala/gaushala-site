@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Every night just after midnight in India, so that an event that is over moves to "past events".
+  schedule:
+    - cron: "35 18 * * *"
 
 permissions:
   contents: read
