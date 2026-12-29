@@ -15,18 +15,19 @@ export const ALSO_KNOWN_AS = ["Shri Narayan Gaushala", "Narayan Goshala", "Naray
 export const REGISTRATION = { number: "COOP/2020/BARMER/200178" };
 
 /**
- * Where the gaushala is, from its Google Maps listing. `static/map.webp` is a snapshot of that map;
- * the distances are Google Maps driving routes, read on 29-12-2026.
+ * Where the gaushala is, from its Google Maps listing. The contact page shows that listing as a
+ * live map. The distances there are Google Maps driving routes, read on 29-12-2026.
  */
 export const MAP = {
   lat: 25.090071,
   lng: 71.531756,
+  /** The listing's own id and name on Google Maps: the pin and its label come from these. */
+  placeId: "0x3944f3ff45939c6b:0x757e856e6a8ca725",
+  placeName: "Shri Narayan Gaushala Sansthan Rangu",
+  /** How much ground the map shows when it opens, in metres across. Smaller is closer. */
+  span: 115000,
   link: "https://maps.app.goo.gl/g7JmbUH5gd3Z5RTT8",
   directions: "https://www.google.com/maps/dir/?api=1&destination=25.090071%2C71.531756",
-  image: "/map.webp",
-  width: 1400,
-  height: 1131,
-  credit: "Map data ©2026 Google",
 };
 
 /** Mobile number for the public. Fill in, e.g. "+91 98XXX XXXXX", and set confirmed. */
@@ -126,8 +127,8 @@ export const T = {
     reachNote: "दूरी और समय Google Maps के अनुसार हैं और लगभग हैं।",
     reachDirections: "Google Maps में रास्ता देखें",
     reachOpen: "नक्शा खोलें",
-    mapAlt: "नक्शा: श्री नारायण गौशाला संस्थान, रडू। राष्ट्रीय राजमार्ग 68 के पास, धोरीमन्ना और गांधव के बीच।",
-    mapCredit: "नक्शा",
+    mapTitle: "Google Maps पर श्री नारायण गौशाला संस्थान, रडू",
+    mapHint: "नक्शे को खींचकर घुमा सकते हैं और बड़ा-छोटा कर सकते हैं।",
     addressTitle: "पता",
     emailTitle: "ईमेल",
     phoneTitle: "मोबाइल",
@@ -222,8 +223,8 @@ export const T = {
     reachNote: "Distances and times are from Google Maps and are approximate.",
     reachDirections: "Get directions in Google Maps",
     reachOpen: "Open the map",
-    mapAlt: "Map: Shree Narayan Gaushala Sansthan, Radu, near National Highway 68 between Dhorimanna and Gandhav.",
-    mapCredit: "Map",
+    mapTitle: "Shree Narayan Gaushala Sansthan, Radu, on Google Maps",
+    mapHint: "You can drag the map and zoom in or out.",
     addressTitle: "Address",
     emailTitle: "Email",
     phoneTitle: "Mobile",
