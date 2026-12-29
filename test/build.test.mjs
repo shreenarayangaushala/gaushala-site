@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EMAIL, MAP, OFFICIAL_LINKS, T } from "../content/site.mjs";
@@ -61,3 +61,49 @@ test("there is no official links section in the page body", () => {
 });
 
 test("the real site carries no preview marks", () => assert.ok(!page("contact/index.html").includes('class="todo"')));
+
+test("every page opens on its own drawing, the drawings are there and small, and the footer closes the scene", () => {
+  const seen = new Set();
+  for (const p of ["index.html", "donate/index.html", "contact/index.html", "events/index.html", "gallery/index.html"]) {
+    const html = page(p), land = html.match(/<img class="land" src="([^"]+)"/)[1];
+    assert.ok(!seen.has(land), `${p} has a drawing of its own`);
+    seen.add(land);
+    for (const [, src] of html.matchAll(/src="(\/art\/[^"]+)"/g)) {
+      const file = join(ROOT, "static", src);
+      assert.ok(existsSync(file) && statSync(file).size < 60000, src);
+    }
+    assert.ok(/<footer>.*night\.svg/.test(html));
+  }
+});
+
+test("the home picture is described in both languages, and the account number and UPI id are never split", () => {
+  for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) assert.ok(page(p).includes(`role="img" aria-label="${T[lang].artAlt}"`));
+  const css = page("styles.css");
+  for (const rule of [/\.upiid \{[^}]*white-space: nowrap/, /\.ledger dd\.figure \{[^}]*white-space: nowrap/]) assert.match(css, rule);
+});
+
+test("the UPI id has a row of its own on Home and Donate, so the QR code cannot cover it", () => {
+  for (const p of ["index.html", "donate/index.html", "en/index.html", "en/donate/index.html"]) {
+    assert.match(page(p), /<\/div>\n<p class="upiid">[^<]+<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
+  }
+});
+
+test("the home page gives by UPI at the top, before the story of the gaushala, with the QR code", () => {
+  for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
+    const html = page(p), at = html.indexOf('class="wrap give"');
+    assert.ok(at > 0 && at < html.indexOf(T[lang].aboutTitle));
+    assert.ok(html.slice(at, html.indexOf('class="quick"')).includes('class="qr"'));
+  }
+});
+
+test("the UPI, bank and contact boxes have the printed border", () => {
+  assert.match(page("donate/index.html"), /class="panel upi framed haldi"/);
+  assert.match(page("donate/index.html"), /class="ledger framed"/);
+  assert.match(page("contact/index.html"), /class="panel leaf framed green-edge"/);
+  for (const c of ["neel", "haldi", "green"]) assert.ok(page("styles.css").includes(`/art/frame-${c}.svg`) && existsSync(join(ROOT, "static/art", `frame-${c}.svg`)));
+});
+
+test("on phones the bar at the bottom has donate, call and WhatsApp", () => {
+  const bar = page("contact/index.html").match(/<div class="donatebar">.*/)[0];
+  for (const href of ["/donate/", "tel:", "https://wa.me/"]) assert.ok(bar.includes(`href="${href}`), href);
+});

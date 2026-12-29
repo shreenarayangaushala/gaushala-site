@@ -13,6 +13,15 @@ the same as the one in the management app.
 Write only what is true and checked. A fact marked `confirmed: false` (bank details, mobile number)
 is shown in the preview with a "to confirm" mark and is left out of the real site.
 
+## The drawn scenes
+
+Every page opens on a drawing of the Thar at its own time of day and ends on the same land at night.
+The drawings are in `static/art/`: `home` (evening), `dawn` (Donate), `day` (Gallery), `road` (Contact),
+`fair` (Events), `quiet` (privacy policy and 404) and `night` (footer). The cow and calf are written into
+the home page so that `src/styles.css` can move their tails and ears; this stops for people who ask their
+device for less motion. The skies, suns and stars are in `src/styles.css`. They are drawings, never shown as photos.
+`static/og.png`, the picture shown when a link is shared, is the home scene at 1200 by 630.
+
 ## Events
 
 Events are in `content/events.mjs`: one entry per event with its date, name, place and a few lines,
