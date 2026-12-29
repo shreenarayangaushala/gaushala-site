@@ -6,7 +6,7 @@
  */
 
 export const SITE_URL = "https://shreenarayangaushala.org";
-export const EMAIL = "superadmin@shreenarayangaushala.org";
+export const EMAIL = "sngsroffice@gmail.com";
 
 /** Other spellings people search for. Used only in the details search engines read. */
 export const ALSO_KNOWN_AS = ["Shri Narayan Gaushala", "Narayan Goshala", "Narayan Gaushala Radu", "नारायण गौशाला", "नारायण गोशाला", "श्री नारायण गोशाला रडू"];
@@ -30,8 +30,8 @@ export const MAP = {
   directions: "https://www.google.com/maps/dir/?api=1&destination=25.090071%2C71.531756",
 };
 
-/** Mobile number for the public. Fill in, e.g. "+91 98XXX XXXXX", and set confirmed. */
-export const PHONE = { value: "", confirmed: false };
+/** Mobile number for the public, given by the gaushala on 29-12-2026. */
+export const PHONE = { value: "+91 99835 70542", confirmed: true };
 
 /**
  * The Sansthan's official pages, shown as icons in the footer of every page, in this order.
@@ -45,17 +45,21 @@ export const PHONE = { value: "", confirmed: false };
  */
 export const OFFICIAL_LINKS = [
   { key: "facebook", url: "", confirmed: false },
-  { key: "whatsapp", url: "", confirmed: false },
+  { key: "whatsapp", url: "https://wa.me/919983570542", confirmed: true },
   { key: "instagram", url: "", confirmed: false },
   { key: "youtube", url: "", confirmed: false },
   { key: "email", url: `mailto:${EMAIL}`, confirmed: true },
 ];
 
-/** Taken from the 2026 draft site. Must be checked against the passbook before going live. */
+/**
+ * Bank and account number given by the gaushala on 29-12-2026; the IFSC is that of the Dhorimanna branch.
+ * The account name is left out until it is read from the passbook: the 2026 draft site said "Gaushala Seva
+ * Sansthan", the registration says "Gaushala Sansthan". Fill in both languages and it is shown.
+ */
 export const BANK = {
-  confirmed: false,
-  accountNameHi: "श्री नारायण गौशाला सेवा संस्थान",
-  accountNameEn: "Shree Narayan Gaushala Seva Sansthan",
+  confirmed: true,
+  accountNameHi: "",
+  accountNameEn: "",
   accountNumber: "48550100017121",
   ifsc: "BARB0DHORIM",
   bankHi: "बैंक ऑफ बड़ौदा",
@@ -65,11 +69,12 @@ export const BANK = {
 };
 
 /**
- * UPI, shown on the Donate page. Fill in the id (e.g. "name@bank"), put the QR picture from the bank in
- * `static/media/` and give its address in `qr` (e.g. "/media/upi-qr.png"). Both are needed. Set
- * `confirmed` only after a small test payment has reached the gaushala's account.
+ * UPI, shown on the Donate page. Fill in the id (e.g. "name@bank"), put the QR picture in
+ * `static/media/` and give its address in `qr`. Both are needed. The QR picture holds the id: if the id
+ * changes, the picture must be made again. After any change, check with a small test payment.
+ * Given by the gaushala on 29-12-2026.
  */
-export const UPI = { id: "", qr: "", confirmed: false };
+export const UPI = { id: "shree99835121@barodampay", qr: "/media/upi-qr.png", confirmed: true };
 
 export const T = {
   hi: {

@@ -328,7 +328,7 @@ function donate(t) {
   const showBank = BANK.confirmed || PREVIEW;
   const bank = showBank
     ? `${ledger(t.bankTitle, [
-        [L.name, hi ? BANK.accountNameHi : BANK.accountNameEn],
+        ...(BANK.accountNameHi && BANK.accountNameEn ? [[L.name, hi ? BANK.accountNameHi : BANK.accountNameEn]] : []),
         [L.number, BANK.accountNumber, "figure"],
         [L.ifsc, BANK.ifsc, "figure"],
         [L.bank, hi ? BANK.bankHi : BANK.bankEn],
@@ -336,7 +336,7 @@ function donate(t) {
       ], BANK.confirmed ? "" : todo(t))}`
     : `<div class="card"><h3>${esc(t.bankTitle)}</h3><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div>`;
   const showUpi = UPI.id && UPI.qr && (UPI.confirmed || PREVIEW);
-  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(BANK.accountNameEn)}&cu=INR`;
+  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
   const upi = showUpi
     ? `<div class="card upi"><div><h3>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h3><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><img src="${esc(UPI.qr)}" width="200" height="200" alt="${esc(t.upiQrAlt)}"></div>`
     : PREVIEW ? `<div class="card"><h3>${esc(t.upiTitle)}${todo(t)}</h3><p>${esc(t.upiMissing)}</p></div>` : "";
