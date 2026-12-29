@@ -24,6 +24,27 @@ const mail = (addr) => `<a class="email" href="mailto:${esc(addr)}">${esc(addr)}
 const PATHS = { home: "/", donate: "/donate/", contact: "/contact/", privacy: "/privacy/" };
 const url = (lang, key) => (key === "privacy" || lang === "hi" ? PATHS[key] : `/en${PATHS[key]}`);
 
+/** Hindi | English as a sliding switch. Two plain links: the thumb slides when the page changes. */
+function langSwitch(t, key) {
+  const k = key === "404" ? "home" : key;
+  const item = (lang, label) => `<a lang="${lang}" hreflang="${lang}" href="${url(lang, k)}"${t.lang === lang ? ' aria-current="true"' : ""}>${label}</a>`;
+  return `<span class="langswitch" data-on="${t.lang}" role="group" aria-label="भाषा / Language"><span class="thumb" aria-hidden="true"></span>${item("hi", "हिन्दी")}${item("en", "English")}</span>`;
+}
+
+function jsonLd(t) {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "NGO",
+    name: t.org,
+    alternateName: t.lang === "hi" ? T.en.org : T.hi.org,
+    url: SITE_URL + t.home,
+    email: EMAIL,
+    foundingDate: "2020-02-13",
+    identifier: REGISTRATION.number,
+    address: { "@type": "PostalAddress", addressLocality: t.lang === "hi" ? "रडू (चैनपुरा)" : "Radu (Chainpura)", addressRegion: t.lang === "hi" ? "राजस्थान" : "Rajasthan", postalCode: "344704", addressCountry: "IN" },
+  }).replace(/</g, "\\u003c");
+}
+
 function layout(t, key, { title, description, body }) {
   const other = t.lang === "hi" ? "en" : "hi";
   const canonical = SITE_URL + url(t.lang, key);
@@ -50,14 +71,15 @@ ${PREVIEW || key === "404" ? '<meta name="robots" content="noindex">' : `<link r
 <meta name="theme-color" content="#1e2a5e">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/tiro-devanagari-hindi-${t.lang === "hi" ? "devanagari" : "latin"}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css">${key === "home" ? `\n<script type="application/ld+json">${jsonLd(t)}</script>` : ""}
 </head>
 <body>
 <a class="skip" href="#main">${esc(t.skip)}</a>
 ${PREVIEW ? '<div class="previewbar">Preview · जांच के लिए · not the live site</div>' : ""}
 <header class="top"><div class="wrap">
 <a class="brand" href="${t.home}">${esc(t.org)}</a>
-<nav aria-label="${t.lang === "hi" ? "मुख्य" : "Main"}"><ul>${nav}<li><a class="lang" lang="${other}" hreflang="${other}" href="${url(other, key === "404" ? "home" : key)}">${esc(t.otherLang)}</a></li></ul></nav>
+<nav aria-label="${t.lang === "hi" ? "मुख्य" : "Main"}"><ul>${nav}</ul></nav>
+${langSwitch(t, key)}
 </div></header>
 <main id="main">
 ${body}
@@ -93,7 +115,7 @@ ${rows.map(([k, v, cls]) => `<div><dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"`
 }
 
 function home(t) {
-  const body = `<div class="bootee cover"><div class="wrap">
+  const body = `<div class="bootee cover big"><div class="wrap">
 <p class="invocation" lang="hi">${esc(t.invocation)}</p>
 <h1>${esc(t.org)}</h1>
 <p class="place">${esc(t.place)}</p>

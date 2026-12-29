@@ -53,6 +53,8 @@ a:hover { color: var(--neel-900); }
 .skip { position: absolute; left: -999px; top: 0; background: #fff; padding: 0.5rem 1rem; z-index: 10; }
 .skip:focus { left: 0.5rem; top: 0.5rem; }
 
+@view-transition { navigation: auto; }
+
 /* ---------- Header ---------- */
 .top { background: #fff; border-bottom: 1px solid var(--kagaz-200); }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; padding-block: 0.7rem; }
@@ -60,8 +62,23 @@ a:hover { color: var(--neel-900); }
 .top nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; }
 .top nav a { display: block; padding: 0.45rem 0.7rem; border-radius: var(--radius-control); color: var(--kagaz-700); text-decoration: none; font-weight: 500; }
 .top nav a:hover { background: var(--kagaz-100); color: var(--kagaz-900); }
+.top .brand { flex: 1 1 12rem; min-width: 0; }
+/* Phone: name and language switch on the first row, the links below. Wider: name, links, switch. */
+.top nav { order: 3; flex: 1 0 100%; margin-inline: -0.7rem; }
+@media (min-width: 760px) {
+  .top { position: sticky; top: 0; z-index: 5; }
+  .top nav { order: 0; flex: none; margin-inline: 0; }
+}
 .top nav a[aria-current="page"] { color: var(--neel-800); box-shadow: inset 0 -2px 0 var(--haldi-500); border-radius: 0; }
-.top nav a.lang { margin-left: 0.4rem; border: 1px solid var(--kagaz-300); color: var(--neel-700); }
+
+/* Hindi | English switch: the indigo thumb sits under the current language and slides on change. */
+.langswitch { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; padding: 3px; border-radius: 999px; background: var(--kagaz-100); border: 1px solid var(--kagaz-300); }
+.langswitch .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--neel-800); view-transition-name: lang-thumb; transition: transform 0.25s ease; }
+.langswitch[data-on="en"] .thumb { transform: translateX(100%); }
+.langswitch a { text-decoration: none; }
+.top .langswitch a { position: relative; padding: 0.3rem 0.95rem; border-radius: 999px; text-align: center; font-size: 0.92rem; font-weight: 600; line-height: 1.6; color: var(--kagaz-700); box-shadow: none; white-space: nowrap; }
+.top .langswitch a:hover { background: none; color: var(--neel-800); }
+.top .langswitch a[aria-current="true"] { color: #fff; }
 
 /* ---------- Cover: the indigo ledger cover with the block-print motif ---------- */
 .bootee {
@@ -77,6 +94,19 @@ a:hover { color: var(--neel-900); }
 .cover .rule { margin-top: 2rem; width: 6rem; height: 1px; background: var(--haldi-500); }
 .cover .welcome { margin-top: 2rem; max-width: 36ch; font-size: 1.1rem; color: var(--neel-100); }
 .cover .actions { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+
+/* Home cover: one large block-print flower on the right, and a gentle rise as the page opens. */
+.cover.big { position: relative; overflow: hidden; }
+.cover.big::after { content: ""; position: absolute; right: clamp(-9rem, -4vw, -2rem); top: 50%; width: min(34rem, 60vw); aspect-ratio: 1; transform: translateY(-50%); pointer-events: none; opacity: 0.9;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke-width='1.2'%3E%3Cg stroke='%23e0a526' stroke-opacity='.55'%3E%3Cpath d='M100 14c22 31 22 55 0 86-22-31-22-55 0-86zM100 186c-22-31-22-55 0-86 22 31 22 55 0 86zM14 100c31-22 55-22 86 0-31 22-55 22-86 0zM186 100c-31 22-55 22-86 0 31-22 55-22 86 0z'/%3E%3C/g%3E%3Cg stroke='%23b9c4e8' stroke-opacity='.3'%3E%3Cpath d='M39 39c37 7 54 24 61 61-37-7-54-24-61-61zM161 39c-7 37-24 54-61 61 7-37 24-54 61-61zM39 161c7-37 24-54 61-61-7 37-24 54-61 61zM161 161c-37-7-54-24-61-61 37 7 54 24 61 61z'/%3E%3Ccircle cx='100' cy='100' r='94'/%3E%3Ccircle cx='100' cy='100' r='86' stroke-dasharray='2 5'/%3E%3C/g%3E%3Ccircle cx='100' cy='100' r='5' fill='%23e0a526' fill-opacity='.7'/%3E%3C/svg%3E"); }
+.cover.big .wrap { position: relative; z-index: 1; }
+@media (max-width: 719px) { .cover.big::after { opacity: 0.35; right: -35vw; width: 90vw; } }
+@keyframes rise { from { opacity: 0; transform: translateY(0.6rem); } }
+.cover.big .wrap > * { animation: rise 0.6s ease both; }
+.cover.big .wrap > :nth-child(2) { animation-delay: 0.06s; }
+.cover.big .wrap > :nth-child(n+3) { animation-delay: 0.14s; }
+.cover.big .wrap > :nth-child(n+5) { animation-delay: 0.22s; }
 
 .cover.small { padding-block: clamp(2.2rem, 6vw, 3.6rem); }
 .cover.small h1 { margin-top: 0.8rem; font-size: clamp(1.9rem, 5vw, 2.8rem); max-width: none; }
@@ -117,6 +147,8 @@ section.white .ledger { background: var(--kagaz-50); }
 .grid4 p { margin-top: 0.3rem; color: var(--kagaz-700); }
 
 .grid2 { margin-top: 2rem; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.card { transition: border-color 0.15s, box-shadow 0.15s; }
+.card:has(a.more):hover { border-color: var(--neel-300); box-shadow: 0 2px 10px rgb(30 42 94 / 0.07); }
 .card { background: #fff; border: 1px solid var(--kagaz-200); border-radius: var(--radius-panel); padding: 1.4rem 1.5rem 1.5rem; }
 section.white .card { background: var(--kagaz-50); }
 .card p { margin-top: 0.4rem; color: var(--kagaz-700); }
@@ -153,5 +185,5 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
 footer a { color: #fff; }
 footer a:hover { color: var(--haldi-400); }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } ::view-transition-group(*) { animation: none !important; } }
 @media print { .top nav, .previewbar, .cover .actions { display: none; } .bootee { background: none; color: #000; } }
