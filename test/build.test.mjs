@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EMAIL, MAP, OFFICIAL_LINKS, T } from "../content/site.mjs";
@@ -61,3 +61,23 @@ test("there is no official links section in the page body", () => {
 });
 
 test("the real site carries no preview marks", () => assert.ok(!page("contact/index.html").includes('class="todo"')));
+
+test("every page opens on its own drawing, the drawings are there and small, and the footer closes the scene", () => {
+  const seen = new Set();
+  for (const p of ["index.html", "donate/index.html", "contact/index.html", "events/index.html", "gallery/index.html"]) {
+    const html = page(p), land = html.match(/<img class="land" src="([^"]+)"/)[1];
+    assert.ok(!seen.has(land), `${p} has a drawing of its own`);
+    seen.add(land);
+    for (const [, src] of html.matchAll(/src="(\/art\/[^"]+)"/g)) {
+      const file = join(ROOT, "static", src);
+      assert.ok(existsSync(file) && statSync(file).size < 60000, src);
+    }
+    assert.ok(/<footer>.*night\.svg/.test(html));
+  }
+});
+
+test("the home picture is described in both languages, and the account number and UPI id are never split", () => {
+  for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) assert.ok(page(p).includes(`role="img" aria-label="${T[lang].artAlt}"`));
+  const css = page("styles.css");
+  for (const rule of [/\.upiid \{[^}]*white-space: nowrap/, /\.ledger dd\.figure \{[^}]*white-space: nowrap/]) assert.match(css, rule);
+});

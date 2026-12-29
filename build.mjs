@@ -22,6 +22,9 @@ const { ALSO_KNOWN_AS, BANK, EMAIL, MAP, OFFICIAL_LINKS, PHONE, REGISTRATION, SI
 const { EVENTS } = await import(process.env.EVENTS_FILE || "./content/events.mjs");
 const { MEDIA } = await import(process.env.GALLERY_FILE || "./content/gallery.mjs");
 
+/** The cow and her calf are written into the page, not linked, so that the style sheet can move the tail and ears. */
+const drawing = (name) => readFileSync(join(ROOT, "static/art", `${name}.svg`), "utf8").trim().replace("<svg ", '<svg aria-hidden="true" ');
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const todo = (t) => (PREVIEW ? ` <span class="todo">${esc(t.toConfirm)}</span>` : "");
 /** On a narrow phone a long address may break after the @, and not in the middle of a word. */
@@ -83,6 +86,9 @@ function donateBar(t, key) {
   return `<div class="donatebar${key === "home" ? " late" : ""}"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a></div>\n`;
 }
 
+/** The time of day on each page: its sky, and the colour of the browser bar to go with it. */
+const SKY = { home: ["dusk", "#1e2a5e"], donate: ["dawn", "#faebc2"], gallery: ["day", "#dce2f4"], contact: ["road", "#e6ad34"], events: ["fair", "#161f45"], privacy: ["quiet", "#161f45"], 404: ["quiet", "#161f45"] };
+
 function layout(t, key, { title, description, body, head = "" }) {
   const other = t.lang === "hi" ? "en" : "hi";
   const canonical = SITE_URL + url(t.lang, key);
@@ -111,25 +117,25 @@ ${PREVIEW || key === "404" || EMPTY[key] ? '<meta name="robots" content="noindex
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1e2a5e">
+<meta name="theme-color" content="${SKY[key][1]}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/tiro-devanagari-hindi-${t.lang === "hi" ? "devanagari" : "latin"}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">${key === "home" ? `\n<script type="application/ld+json">${jsonLd(t)}</script>` : ""}${head}
 </head>
-<body>
+<body class="${SKY[key][0]}">
 <a class="skip" href="#main">${esc(t.skip)}</a>
 ${PREVIEW ? '<div class="previewbar">Preview · जांच के लिए · not the live site</div>' : ""}
 <header class="top"><div class="wrap">
-<a class="brand" href="${t.home}">${esc(t.org)}</a>
+<a class="brand" href="${t.home}">${esc(key === "home" ? t.orgShort : t.org)}</a>
 <nav aria-label="${t.lang === "hi" ? "मुख्य" : "Main"}"><ul>${nav}</ul></nav>
 ${langSwitch(t, key)}
 </div></header>
 <main id="main">
 ${body}
 </main>
-${donateBar(t, key)}<footer class="bootee"><div class="wrap">
+${donateBar(t, key)}<footer><img class="night" src="/art/night.svg" width="2400" height="330" alt="" loading="lazy"><div class="ground"><div class="wrap">
 <div>
 <p class="name">${esc(t.org)}</p>
 <p>${esc(t.place)} 344704</p>
@@ -140,21 +146,22 @@ ${socialIcons(t)}
 <ul><li><a href="${url(t.lang, "events")}">${esc(t.nav.events)}</a></li><li><a href="${url(t.lang, "gallery")}">${esc(t.nav.gallery)}</a></li><li><a href="${url(t.lang, "donate")}">${esc(t.nav.donate)}</a></li><li><a href="${url(t.lang, "contact")}">${esc(t.nav.contact)}</a></li><li><a href="${PATHS.privacy}">${esc(t.privacyTitle)}</a></li></ul>
 <p class="small">© ${new Date().getFullYear()} ${esc(t.footRights)}</p>
 </div>
-</div></footer>
+</div></div></footer>
 </body>
 </html>
 `;
 }
 
-function smallCover(t, title, lede) {
-  return `<div class="bootee cover small"><div class="wrap">
-<div>
-<p class="invocation" lang="hi">${esc(t.invocation)}</p>
+/** The top of every page but the home page: its title in a wide drawn landscape, each at its own time of day. */
+function smallCover(t, title, lede, sky = "quiet") {
+  return `<div class="scene cover">
+<div class="sky"></div>${["fair", "quiet"].includes(sky) ? '<div class="stars"></div>' : ""}
+<img class="land" src="/art/${sky}.svg" width="2400" height="400" alt="">
+<div class="wrap">
 <h1>${esc(title)}</h1>
 ${lede ? `<p class="lede">${esc(lede)}</p>` : ""}
 </div>
-<img class="herd" src="/art/herd.svg" width="640" height="260" alt="">
-</div></div>`;
+</div>`;
 }
 
 /** Ways to reach the gaushala that may be shown: only a wa.me link opens a chat. */
@@ -167,13 +174,9 @@ const askButtons = (t) => [
   telUrl && `<a class="btn line" href="${esc(telUrl)}">${esc(t.askCall)}</a>`,
 ].filter(Boolean).join("");
 
-/** Line drawings for the work and the quick links, on a 32 by 32 grid. */
+/** Line drawings for the quick links, on a 32 by 32 grid. */
 const DRAWN = {
-  shelter: "M4 15 16 5l12 10M7 13v14h18V13M12 27v-8a4 4 0 0 1 8 0v8",
-  fodder: "M16 28V9M16 14c0-5-3-8-7-9 0 5 2 9 7 9zM16 14c0-5 3-8 7-9 0 5-2 9-7 9zM16 22c0-5-4-7-9-7 1 5 4 7 9 7zM16 22c0-5 4-7 9-7-1 5-4 7-9 7zM8 28h16",
-  care: "M16 14c-2-4-8-3-8 1 0 4 5 6 8 9 3-3 8-5 8-9 0-4-6-5-8-1zM4 28h24M16 4v4M7 6l2 3M25 6l-2 3",
   accounts: "M7 4h16a3 3 0 0 1 3 3v21H9a3 3 0 0 1-3-3V5M6 25a3 3 0 0 1 3-3h17M12 9h8M12 13h8M12 17h5",
-  donate: "M7 5h18M7 12h18M7 5h7a6 6 0 0 1 0 14H7l12 9",
   call: "M7 4h5l3 7-3 3c1 3 3 5 6 6l3-3 7 3v5c0 2-1 3-3 3C13 27 5 19 4 7c0-2 1-3 3-3z",
   way: "M16 29c6-8 9-12 9-16a9 9 0 0 0-18 0c0 4 3 8 9 16zM16 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
 };
@@ -181,23 +184,35 @@ const drawn = (k) => `<svg class="drawn" width="34" height="34" viewBox="0 0 32 
 
 /** Short facts side by side on a wide screen, label beside value on a phone. "a · b" is two facts in one cell. */
 function strip(title, rows) {
-  return `<div class="ledger strip"><h3>${esc(title)}</h3><dl>
-${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.split(" · ").map((x) => `<span>${esc(x).replaceAll("/", "/<wbr>")}</span>`).join(" ")}</dd></div>`).join("\n")}
+  return `<div class="ledger strip visit"><h3>${esc(title)}</h3><dl>
+${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.split(" · ").map((x) => `<span>${esc(x)}</span>`).join(" ")}</dd></div>`).join("\n")}
 </dl></div>`;
 }
 
-/** Shown in place of events or photos while there are none: what will come, and what to do now. */
-function nothingYet(title, lines, actions) {
-  return `<section><div class="wrap"><div class="panel haldi yet">
-<div><h2>${esc(title)}</h2>${lines}<p class="actions">${actions}</p></div>
-<img src="/art/gaushala.svg" width="600" height="480" alt="">
-</div></div></section>`;
+/** The daily work: four small drawings with a line under each. */
+function work(t) {
+  return `<ul class="work">${t.work.map(([h, p], i) => `<li><img src="/art/work-${["shelter", "fodder", "care", "accounts"][i]}.svg" width="240" height="150" alt="" loading="lazy"><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ul>`;
 }
 
-function ledger(title, rows, mark = "") {
+/** How to come and see: green is the colour of visiting on every page. */
+function visit(t) {
+  const [, text] = t.help[1];
+  return `<div class="panel green visit"><div><h2>${esc(t.help[1][0])}</h2><p>${esc(text)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn light" href="${esc(MAP.directions)}" rel="noopener">${esc(t.quickWay)}</a></p></div>${near(t, 5)}</div>`;
+}
+const near = (t, count) => `<ul class="near">${t.reachRows.slice(0, count).map(([place, far]) => `<li><b>${esc(place)}</b> <span>${esc(far.split(" · ")[0])}</span></li>`).join("")}</ul>`;
+
+/** Shown in place of events or photos while there are none: a short notice, and beside it how to visit. */
+function nothingYet(t, title, lines, actions, more = "") {
+  return `<section><div class="wrap"><div class="notyet">
+<div class="notice"><h2>${esc(title)}</h2>${lines}${actions ? `<p class="actions">${actions}</p>` : ""}</div>
+${visit(t)}
+</div>${more}</div></section>`;
+}
+
+function ledger(title, rows, mark = "", foot = "") {
   return `<div class="ledger"><h3>${esc(title)}${mark}</h3><dl>
-${rows.map(([k, v, cls]) => `<div><dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd></div>`).join("\n")}
-</dl></div>`;
+${rows.map(([k, v, cls]) => `<div><dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v).replaceAll("/", "/<wbr>")}</dd></div>`).join("\n")}
+</dl>${foot}</div>`;
 }
 
 function dateParts(iso, lang) {
@@ -271,37 +286,44 @@ function socialIcons(t) {
   return `<ul class="social" aria-label="${esc(t.linksTitle)}">${items}</ul>`;
 }
 
+const BIRD = '<svg viewBox="0 0 40 20" width="40" height="20"><path d="M20 12C15 3 8 2 1 5C8 5 13 9 18 15C19 17 21 17 22 15C27 9 32 5 39 5C32 2 25 3 20 12Z"/></svg>';
+
 function home(t) {
+  const mark = `<svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.whatsapp}"/></svg>`;
   const quick = [
-    ["donate", url(t.lang, "donate"), t.quickDonate, showUpi ? t.quickDonateUpi : t.officeTitle],
-    telUrl && ["call", telUrl, t.askCall, PHONE.value],
-    waUrl && ["whatsapp", waUrl, t.linkNames.whatsapp, t.quickAsk],
-    ["way", MAP.directions, t.quickWay, t.quickWayFrom],
+    waUrl && [mark, waUrl, t.linkNames.whatsapp, t.quickAsk, "visit"],
+    [drawn("way"), MAP.directions, t.quickWay, t.quickWayFrom, "visit"],
+    [drawn("accounts"), "#registration", t.quickReg, REGISTRATION.number, "record"],
   ].filter(Boolean);
-  const body = `<div class="bootee cover big"><div class="wrap">
-<div class="words">
+  const body = `<div class="scene hero">
+<div class="sky"></div><div class="glow"></div>
+<div class="picture" role="img" aria-label="${esc(t.artAlt)}">
+<div class="birds">${BIRD.repeat(5)}</div>
+<img class="land" src="/art/home.svg" width="2400" height="640" alt="">
+<div class="herd">${drawing("cow")}${drawing("calf")}</div>
+</div>
+<div class="wrap">
 <p class="invocation" lang="hi">${esc(t.invocation)}</p>
 <h1>${esc(t.org)}</h1>
 <p class="place">${esc(t.place)}</p>
-<p class="welcome">${esc(t.welcome)}</p>
-<p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a><a class="btn ghost" href="${url(t.lang, "contact")}">${esc(t.ctaContact)}</a></p>
+<p class="tagline">${esc(t.tagline)}</p>
+<p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a>${telUrl ? `<a class="btn ghost" href="${esc(telUrl)}">${drawn("call")}<span><span class="vh">${esc(t.askCall)}: </span>${esc(PHONE.value)}</span></a>` : ""}</p>
 </div>
-<img class="arch" src="/art/gaushala.svg" width="600" height="480" alt="${esc(t.artAlt)}">
-</div></div>
-<div class="wrap"><ul class="quick">${quick.map(([k, href, name, text]) => `<li><a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${k === "whatsapp" ? `<svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.whatsapp}"/></svg>` : drawn(k)}<span><b>${esc(name)}</b><span>${esc(text)}</span></span></a></li>`).join("")}</ul></div>
+</div>
+<div class="wrap"><ul class="quick">${quick.map(([icon, href, name, text, job]) => `<li class="${job}"><a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${icon}<span><b>${esc(name)}</b><span>${esc(text).replaceAll("/", "/<wbr>")}</span></span></a></li>`).join("")}</ul></div>
 
 <section><div class="wrap">
 <div class="about">
 <div><h2>${esc(t.aboutTitle)}</h2><div class="prose">${t.about.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
-<div><h2>${esc(t.workTitle)}</h2>
-<ul class="patch">${t.work.map(([h, p], i) => `<li>${drawn(["shelter", "fodder", "care", "accounts"][i])}<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ul></div>
+<div id="registration">${ledger(t.regTitle, t.reg)}</div>
 </div>
-${strip(t.regTitle, t.reg)}
+<h2>${esc(t.workTitle)}</h2>
+${work(t)}
 </div></section>
 
-<section class="white"><div class="wrap">
+<section class="sand"><div class="wrap">
 <h2>${esc(t.helpTitle)}</h2>
-<div class="pair">${t.help.map(([h, p, k, more]) => `<div class="panel ${k === "donate" ? "haldi" : "green"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions"><a class="btn ${k === "donate" ? "neel" : "light"}" href="${url(t.lang, k)}">${esc(more)}</a></p></div>${k === "donate" && showUpi ? `<img class="qr" src="${esc(UPI.qr)}" width="130" height="130" alt="${esc(t.upiQrAlt)}" loading="lazy">` : ""}${k === "contact" ? `<ul class="near">${t.reachRows.slice(0, 3).map(([place, far]) => `<li><b>${esc(place)}</b> ${esc(far.split(" · ")[0])}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
+<div class="pair">${t.help.map(([h, p, k, more]) => `<div class="panel ${k === "donate" ? "haldi" : "green"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions"><a class="btn ${k === "donate" ? "neel" : "light"}" href="${url(t.lang, k)}">${esc(more)}</a></p></div>${k === "donate" && showUpi ? `<img class="qr" src="${esc(UPI.qr)}" width="150" height="150" alt="${esc(t.upiQrAlt)}" loading="lazy">` : ""}${k === "contact" ? near(t, 3) : ""}</div>`).join("")}</div>
 </div></section>${upcoming.length ? `
 
 <section id="events"><div class="wrap">
@@ -310,7 +332,7 @@ ${strip(t.regTitle, t.reg)}
 <p class="seeall"><a href="${url(t.lang, "events")}">${esc(t.eventsAll)}</a></p>
 </div></section>` : ""}${media("photo").length ? `
 
-<section${upcoming.length ? ' class="white"' : ""} id="gallery"><div class="wrap">
+<section${upcoming.length ? ' class="sand"' : ""} id="gallery"><div class="wrap">
 <h2>${esc(t.galleryTitle)}</h2>
 <div class="tiles">${media("photo").slice(0, 4).map((m) => tile(t, m)).join("")}</div>
 <p class="seeall"><a href="${url(t.lang, "gallery")}">${esc(t.galleryAll)}</a></p>
@@ -319,14 +341,14 @@ ${strip(t.regTitle, t.reg)}
 }
 
 function events(t) {
-  const body = `${smallCover(t, t.eventsTitle, t.eventsIntro)}
+  const body = `${smallCover(t, t.eventsTitle, t.eventsIntro, "fair")}
 ${upcoming.length ? `<section><div class="wrap">
 <h2>${esc(t.upcomingTitle)}</h2>
 <div class="events">${upcoming.map((e) => eventCard(t, e)).join("\n")}</div>
 <p class="note">${esc(t.eventsAsk)} ${mail(EMAIL)}</p>
-</div></section>` : nothingYet(t.eventsSoonHead, `<p>${esc(t.eventsSoon)}</p><p>${esc(t.eventsAsk)} ${mail(EMAIL)}</p>`, askButtons(t))}${past.length ? `
+</div></section>` : nothingYet(t, t.eventsSoonHead, `<p>${esc(t.eventsSoon)}</p><p>${esc(t.eventsAsk)} ${mail(EMAIL)}</p>`, waUrl ? `<a class="btn line" href="${esc(waUrl)}" rel="noopener">${esc(t.eventsAskDate)}</a>` : "")}${past.length ? `
 
-<section class="white"><div class="wrap">
+<section class="sand"><div class="wrap">
 <h2>${esc(t.pastTitle)}</h2>
 <div class="events">${past.map((e) => eventCard(t, e, "past")).join("\n")}</div>
 </div></section>` : ""}`;
@@ -350,12 +372,12 @@ ${upcoming.length ? `<section><div class="wrap">
 function gallery(t) {
   // Only the kinds there is something of. With nothing at all, one line and an invitation to visit.
   const kinds = [["photo", t.photosTitle, "tiles"], ["video", t.videosTitle, "tiles videos"]].filter(([type]) => media(type).length);
-  const sections = kinds.map(([type, title, cls], i) => `<section${i ? ' class="white"' : ""}><div class="wrap">
+  const sections = kinds.map(([type, title, cls], i) => `<section${i ? ' class="sand"' : ""}><div class="wrap">
 <h2>${esc(title)}</h2>
 <div class="${cls}">${media(type).map((m) => tile(t, m)).join("")}</div>
 </div></section>`).join("\n\n");
-  const soon = nothingYet(t.gallerySoon, `<p>${esc(t.galleryVisit)}</p>`, `<a class="btn neel" href="${url(t.lang, "contact")}">${esc(t.galleryVisitLink)}</a>`);
-  const body = `${smallCover(t, t.galleryTitle, t.galleryIntro)}
+  const soon = nothingYet(t, t.gallerySoon, `<p>${esc(t.galleryVisit)}</p>`, `<a class="btn line" href="${url(t.lang, "contact")}">${esc(t.galleryVisitLink)}</a>`, `<h2>${esc(t.workTitle)}</h2>${work(t)}`);
+  const body = `${smallCover(t, t.galleryTitle, t.galleryIntro, "day")}
 ${sections || soon}`;
   return layout(t, "gallery", { title: t.galleryPageTitle, description: t.galleryDesc, body });
 }
@@ -370,21 +392,23 @@ function donate(t) {
         [L.ifsc, BANK.ifsc, "figure"],
         [L.bank, hi ? BANK.bankHi : BANK.bankEn],
         [L.branch, hi ? BANK.branchHi : BANK.branchEn],
-      ], BANK.confirmed ? "" : todo(t))
-    : `<div class="panel plain"><div><h2>${esc(t.bankTitle)}</h2><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div></div>`;
+      ], BANK.confirmed ? "" : todo(t), `<p class="foot">${esc(t.quickReg)} · ${esc(t.footReg)} <b>${esc(REGISTRATION.number)}</b></p>`)
+    : `<div class="panel records"><div><h2>${esc(t.bankTitle)}</h2><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div></div>`;
   const upiLink = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
   const upi = showUpi
-    ? `<div class="panel haldi upi"><div><h2>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h2><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><img class="qr" src="${esc(UPI.qr)}" width="200" height="200" alt="${esc(t.upiQrAlt)}"></div>`
+    ? `<div class="panel haldi upi"><div><h2>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h2><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><div class="scan"><p class="phone">${esc(t.upiQrNote)}</p><img class="qr" src="${esc(UPI.qr)}" width="250" height="250" alt="${esc(t.upiQrAlt)}"></div></div>`
     : PREVIEW ? `<div class="panel haldi"><div><h2>${esc(t.upiTitle)}${todo(t)}</h2><p>${esc(t.upiMissing)}</p></div></div>` : "";
   const ask = askButtons(t);
-  const receipt = showBank || showUpi ? `<div class="panel plain"><div><h2>${esc(t.receiptTitle)}</h2><p>${esc(t.bankAfter)} ${mail(EMAIL)}</p>${ask ? `<p class="actions">${ask}</p>` : ""}</div></div>` : "";
-  const body = `${smallCover(t, t.donateTitle, t.donateIntro)}
+  const receipt = showBank || showUpi ? `<div class="records">${drawn("accounts")}<div><h2>${esc(t.receiptTitle)}</h2><p>${esc(t.bankAfter)} ${mail(EMAIL)}</p>${ask ? `<p class="actions">${ask}</p>` : ""}</div></div>` : "";
+  const body = `${smallCover(t, t.donateTitle, t.donateIntro, "dawn")}
 <section><div class="wrap">
-<div class="pair">
+<div class="pay${upi ? "" : " one"}">
 ${upi}
 ${bank}
+</div>
+<div class="then">
 ${receipt}
-<div class="panel green"><div><h2>${esc(t.officeTitle)}</h2><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn light" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a></p></div></div>
+<div class="visit">${drawn("way")}<div><h2>${esc(t.officeTitle)}</h2><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn line" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a></p></div></div>
 </div>
 <p class="note">${esc(t.privacyNote)} <a href="${PATHS.privacy}">${esc(t.privacyLink)}</a>${hi ? " " : ""}${esc(t.privacyNoteEnd)}</p>
 </div></section>`;
@@ -400,15 +424,16 @@ function mapEmbed(lang) {
 function contact(t) {
   const rows = [
     [t.addressTitle, `<address>${t.address.map(esc).join("<br>")}</address>`],
-    telUrl ? [t.phoneTitle, `<a class="email" href="${esc(telUrl)}">${esc(PHONE.value)}</a>${PHONE.confirmed ? "" : todo(t)}`]
+    telUrl ? [t.phoneTitle, `<a class="tel" href="${esc(telUrl)}">${esc(PHONE.value)}</a>${PHONE.confirmed ? "" : todo(t)}`]
       : PREVIEW && [t.phoneTitle, `${esc(t.phoneMissing)}${todo(t)}`],
     [t.emailTitle, mail(EMAIL)],
   ].filter(Boolean);
-  const ask = askButtons(t);
-  const body = `${smallCover(t, t.contactTitle, t.place)}
+  // The number itself is a link here, so only WhatsApp needs a button.
+  const ask = waUrl ? `<a class="btn line" href="${esc(waUrl)}" rel="noopener">${esc(t.askWhatsapp)}</a>` : "";
+  const body = `${smallCover(t, t.contactTitle, t.place, "road")}
 <section id="reach"><div class="wrap">
 <div class="find">
-<div class="panel haldi"><div>
+<div class="panel leaf"><div>
 <dl class="facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
 ${ask ? `<p class="actions">${ask}</p>` : ""}
 </div></div>
@@ -418,7 +443,7 @@ ${ask ? `<p class="actions">${ask}</p>` : ""}
 </div>
 <div class="way">
 <div><h2>${esc(t.reachTitle)}</h2><div class="prose">${t.reach.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
-<p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a><a class="btn line" href="${esc(MAP.link)}" rel="noopener">${esc(t.reachOpen)}</a></p>
+<p class="actions"><a class="btn green" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a><a class="btn line" href="${esc(MAP.link)}" rel="noopener">${esc(t.reachOpen)}</a></p>
 </div>
 ${strip(t.reachTableTitle, t.reachRows)}
 <p class="note">${esc(t.reachNote)}</p>
