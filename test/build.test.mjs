@@ -1,0 +1,30 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { MAP, T } from "../content/site.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+execFileSync("node", ["build.mjs"], { cwd: ROOT });
+const page = (p) => readFileSync(join(ROOT, "dist", p), "utf8");
+
+for (const [lang, path] of [["hi", "contact/index.html"], ["en", "en/contact/index.html"]]) {
+  test(`contact page (${lang}) shows the map and how to reach`, () => {
+    const html = page(path), t = T[lang];
+    assert.ok(html.includes(t.reachTitle));
+    assert.ok(html.includes(`src="${MAP.image}"`));
+    assert.ok(html.includes(`href="${MAP.link}"`));
+    assert.ok(html.includes(MAP.directions.replace(/&/g, "&amp;")));
+    assert.ok(html.includes(MAP.credit));
+    for (const [place, distance] of t.reachRows) assert.ok(html.includes(place) && html.includes(distance));
+  });
+}
+
+test("the map picture is shipped", () => assert.ok(existsSync(join(ROOT, "dist", MAP.image))));
+
+test("search engines are told where the gaushala is", () => {
+  const html = page("index.html");
+  assert.ok(html.includes(`"latitude":${MAP.lat}`) && html.includes(`"longitude":${MAP.lng}`));
+});

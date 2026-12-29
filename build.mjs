@@ -9,7 +9,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALSO_KNOWN_AS, BANK, EMAIL, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
+import { ALSO_KNOWN_AS, BANK, EMAIL, MAP, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
 import { POLICIES, UPDATED, EMAIL as PRIVACY_EMAIL } from "./content/privacy.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -47,6 +47,8 @@ function jsonLd(t) {
     identifier: REGISTRATION.number,
     areaServed: hi ? "बाड़मेर, राजस्थान" : "Barmer, Rajasthan",
     address: { "@type": "PostalAddress", addressLocality: hi ? "रडू (चैनपुरा)" : "Radu (Chainpura)", addressRegion: hi ? "राजस्थान" : "Rajasthan", postalCode: "344704", addressCountry: "IN" },
+    geo: { "@type": "GeoCoordinates", latitude: MAP.lat, longitude: MAP.lng },
+    hasMap: MAP.link,
   };
   if (PHONE.value && PHONE.confirmed) org.telephone = PHONE.value;
   const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL + "/", name: t.org, alternateName: t.orgShort, inLanguage: ["hi", "en"], publisher: { "@id": `${SITE_URL}/#org` } };
@@ -188,7 +190,23 @@ function contact(t) {
 <div class="card"><h3>${esc(t.addressTitle)}</h3><address>${t.address.map(esc).join("<br>")}</address></div>
 <div class="card"><h3>${esc(t.emailTitle)}</h3><p>${mail(EMAIL)}</p></div>
 ${phone}
-</div></div></section>`;
+</div></div></section>
+
+<section class="white" id="reach"><div class="wrap">
+<h2>${esc(t.reachTitle)}</h2>
+<div class="reach">
+<figure class="map">
+<a href="${esc(MAP.link)}" rel="noopener"><img src="${MAP.image}" width="${MAP.width}" height="${MAP.height}" alt="${esc(t.mapAlt)}" decoding="async"></a>
+<figcaption>${esc(t.mapCredit)}: ${esc(MAP.credit)}</figcaption>
+</figure>
+<div>
+<div class="prose">${t.reach.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+<p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a><a class="btn line" href="${esc(MAP.link)}" rel="noopener">${esc(t.reachOpen)}</a></p>
+${ledger(t.reachTableTitle, t.reachRows)}
+<p class="note">${esc(t.reachNote)}</p>
+</div>
+</div>
+</div></section>`;
   return layout(t, "contact", { title: t.contactPageTitle, description: t.contactDesc, body });
 }
 

@@ -14,6 +14,21 @@ export const ALSO_KNOWN_AS = ["Shri Narayan Gaushala", "Narayan Goshala", "Naray
 /** From the registration certificate (Cooperative Department, Rajasthan), 13-02-2020. */
 export const REGISTRATION = { number: "COOP/2020/BARMER/200178" };
 
+/**
+ * Where the gaushala is, from its Google Maps listing. `static/map.webp` is a snapshot of that map;
+ * the distances are Google Maps driving routes, read on 29-12-2026.
+ */
+export const MAP = {
+  lat: 25.090071,
+  lng: 71.531756,
+  link: "https://maps.app.goo.gl/g7JmbUH5gd3Z5RTT8",
+  directions: "https://www.google.com/maps/dir/?api=1&destination=25.090071%2C71.531756",
+  image: "/map.webp",
+  width: 1400,
+  height: 1131,
+  credit: "Map data ©2026 Google",
+};
+
 /** Mobile number for the public. Fill in, e.g. "+91 98XXX XXXXX", and set confirmed. */
 export const PHONE = { value: "", confirmed: false };
 
@@ -94,7 +109,25 @@ export const T = {
 
     contactTitle: "संपर्क",
     contactPageTitle: "संपर्क और पता · श्री नारायण गौशाला, रडू (बाड़मेर)",
-    contactDesc: "श्री नारायण गौशाला संस्थान का पता और ईमेल। रडू (चैनपुरा), जिला बाड़मेर, राजस्थान 344704।",
+    contactDesc: "श्री नारायण गौशाला संस्थान का पता, नक्शा, पहुंचने का रास्ता और ईमेल। रडू (चैनपुरा), जिला बाड़मेर, राजस्थान 344704।",
+    reachTitle: "गौशाला कैसे पहुंचें",
+    reach: [
+      "गौशाला रडू गांव के पास है, राष्ट्रीय राजमार्ग 68 (बाड़मेर–सांचौर रोड) से थोड़ा अंदर। धोरीमन्ना से सांचौर की ओर चलें तो लगभग 18 किमी पर रडू आता है।",
+      "आखिरी हिस्से के लिए नीचे का बटन दबाएं: Google Maps आपके फोन पर गौशाला तक का रास्ता दिखाएगा।",
+    ],
+    reachTableTitle: "सड़क से दूरी",
+    reachRows: [
+      ["धोरीमन्ना", "लगभग 18 किमी · 25 मिनट"],
+      ["गुड़ामालानी", "लगभग 29 किमी · 35 मिनट"],
+      ["सांचौर", "लगभग 53 किमी · 1 घंटा"],
+      ["बाड़मेर रेलवे स्टेशन", "लगभग 84 किमी · 1 घंटा 20 मिनट"],
+      ["जोधपुर हवाई अड्डा", "लगभग 240 किमी · 4 घंटे"],
+    ],
+    reachNote: "दूरी और समय Google Maps के अनुसार हैं और लगभग हैं।",
+    reachDirections: "Google Maps में रास्ता देखें",
+    reachOpen: "नक्शा खोलें",
+    mapAlt: "नक्शा: श्री नारायण गौशाला संस्थान, रडू। राष्ट्रीय राजमार्ग 68 के पास, धोरीमन्ना और गांधव के बीच।",
+    mapCredit: "नक्शा",
     addressTitle: "पता",
     emailTitle: "ईमेल",
     phoneTitle: "मोबाइल",
@@ -172,7 +205,25 @@ export const T = {
 
     contactTitle: "Contact",
     contactPageTitle: "Contact and address · Shree Narayan Gaushala, Radu (Barmer)",
-    contactDesc: "Address and email of Shree Narayan Gaushala Sansthan, Radu (Chainpura), Barmer district, Rajasthan 344704.",
+    contactDesc: "Address, map, how to reach and email of Shree Narayan Gaushala Sansthan, Radu (Chainpura), Barmer district, Rajasthan 344704.",
+    reachTitle: "How to reach the gaushala",
+    reach: [
+      "The gaushala is near Radu village, a short way off National Highway 68 (the Barmer–Sanchore road). From Dhorimanna, drive towards Sanchore; Radu is about 18 km along.",
+      "For the last stretch, press the button below: Google Maps will show the way to the gaushala on your phone.",
+    ],
+    reachTableTitle: "Distance by road",
+    reachRows: [
+      ["Dhorimanna", "About 18 km · 25 minutes"],
+      ["Gudamalani", "About 29 km · 35 minutes"],
+      ["Sanchore", "About 53 km · 1 hour"],
+      ["Barmer railway station", "About 84 km · 1 hour 20 minutes"],
+      ["Jodhpur airport", "About 240 km · 4 hours"],
+    ],
+    reachNote: "Distances and times are from Google Maps and are approximate.",
+    reachDirections: "Get directions in Google Maps",
+    reachOpen: "Open the map",
+    mapAlt: "Map: Shree Narayan Gaushala Sansthan, Radu, near National Highway 68 between Dhorimanna and Gandhav.",
+    mapCredit: "Map",
     addressTitle: "Address",
     emailTitle: "Email",
     phoneTitle: "Mobile",

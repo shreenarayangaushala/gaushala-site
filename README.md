@@ -13,6 +13,12 @@ the same as the one in the management app.
 Write only what is true and checked. A fact marked `confirmed: false` (bank details, mobile number)
 is shown in the preview with a "to confirm" mark and is left out of the real site.
 
+## Map and how to reach
+
+The contact page shows a snapshot of the gaushala's Google Maps listing (`static/map.webp`) and the
+road distances. The place, the links and the distances are in `content/site.mjs` (`MAP`, `reachRows`).
+The distances are Google Maps driving routes; check them again if a road changes.
+
 ## See it on this computer
 
     npm run preview
