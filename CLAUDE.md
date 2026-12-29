@@ -39,7 +39,11 @@ The idea is "Bahi-khata", the traditional ledger book, shared with the managemen
 - Use the tokens in `:root` of `src/styles.css`: neel (indigo), haldi (turmeric accent), charagah
   (pasture), kagaz (paper). Do not add new colours, fonts or radii without asking.
 - Tiro Devanagari Hindi for headings (weight 400 only), IBM Plex Sans Devanagari for text.
-- Reuse the existing parts: `.bootee` cover, `.ledger` table, `.card`, `.event`, `.tile`, `.btn`.
+- Reuse the existing parts: `.bootee` cover, `.panel` (haldi, plain, green) in a `.pair`, `.ledger` table and
+  its flat form `.strip`, `.patch`, `.event`, `.tile`, `.btn`.
+- Keep it compact and full: on a desktop, facts sit side by side in coloured panels. No lone white boxes or
+  narrow centred columns, and no page that is mostly empty.
+- `static/art/*.svg` are drawings in the block-print style. They are decoration, never shown as photos.
 - Haldi on white is only 2.2:1. Use it for decoration there, never for text or as the only focus mark.
 - Devanagari needs more line height than Latin. Check both languages after any type change.
 

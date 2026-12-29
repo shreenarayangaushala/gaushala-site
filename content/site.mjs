@@ -95,6 +95,12 @@ export const T = {
     welcome: "श्री नारायण गौशाला संस्थान, रडू (चैनपुरा) आपका हार्दिक स्वागत करता है।",
     ctaDonate: "सहयोग करें",
     ctaContact: "संपर्क करें",
+    artAlt: "चित्रकारी: मेहराब के नीचे झूल और माला पहने गाय और उसका बछड़ा",
+    quickDonate: "दान दें",
+    quickDonateUpi: "UPI या बैंक खाते से",
+    quickAsk: "कुछ भी पूछें",
+    quickWay: "रास्ता देखें",
+    quickWayFrom: "धोरीमन्ना से लगभग 18 किमी",
 
     aboutTitle: "संस्थान के बारे में",
     about: [
@@ -107,7 +113,6 @@ export const T = {
       ["पंजीयन संख्या", REGISTRATION.number],
       ["पंजीयन की तारीख", "13 फरवरी 2020"],
       ["अधिनियम", "राजस्थान सोसाइटीज रजिस्ट्रेशन एक्ट, 1958"],
-      ["जिला", "बाड़मेर, राजस्थान"],
     ],
 
     workTitle: "गौशाला में क्या होता है",
@@ -120,7 +125,7 @@ export const T = {
 
     helpTitle: "आप कैसे जुड़ सकते हैं",
     help: [
-      ["दान दें", "गौशाला के कार्यालय में या बैंक खाते में। हर दान की रसीद मिलती है।", "donate", "दान के तरीके देखें"],
+      ["दान दें", "UPI से, बैंक खाते में या गौशाला के कार्यालय में। हर दान की रसीद मिलती है।", "donate", "दान के तरीके देखें"],
       ["गौशाला आएं", "गौशाला आकर गोवंश और काम को खुद देखें।", "contact", "पता देखें"],
     ],
 
@@ -133,7 +138,6 @@ export const T = {
     pastTitle: "हो चुके कार्यक्रम",
     eventsSoonHead: "तारीख जल्द बताई जाएगी",
     eventsSoon: "अगले कार्यक्रम की तारीख तय होते ही यहां लिखी जाएगी।",
-    eventsSoonBox: "जल्द",
     eventsAll: "सभी कार्यक्रम देखें",
     eventsAsk: "किसी कार्यक्रम के बारे में पूछना हो तो लिखें:",
     eventLabels: { date: "तारीख", time: "समय", place: "जगह" },
@@ -168,6 +172,7 @@ export const T = {
     upiMissing: "UPI की जानकारी अभी नहीं दी गई",
     askWhatsapp: "व्हाट्सऐप पर पूछें",
     askCall: "फोन करें",
+    receiptTitle: "रसीद पाएं",
     bankAfter: "पैसे भेजने के बाद अपना नाम, राशि और तारीख इस ईमेल पर लिखें, ताकि आपकी रसीद बन सके:",
     bankAsk: "बैंक खाते की जानकारी के लिए गौशाला के कार्यालय से पूछें या इस ईमेल पर लिखें:",
     privacyNote: "आपकी जानकारी कैसे रखी जाती है, यह",
@@ -180,7 +185,7 @@ export const T = {
     reachTitle: "गौशाला कैसे पहुंचें",
     reach: [
       "गौशाला रडू गांव के पास है, राष्ट्रीय राजमार्ग 68 (बाड़मेर–सांचौर रोड) से थोड़ा अंदर। धोरीमन्ना से सांचौर की ओर चलें तो लगभग 18 किमी पर रडू आता है।",
-      "आखिरी हिस्से के लिए नीचे का बटन दबाएं: Google Maps आपके फोन पर गौशाला तक का रास्ता दिखाएगा।",
+      "आखिरी हिस्से के लिए “रास्ता देखें” बटन दबाएं: Google Maps आपके फोन पर गौशाला तक का रास्ता दिखाएगा।",
     ],
     reachTableTitle: "सड़क से दूरी",
     reachRows: [
@@ -194,7 +199,6 @@ export const T = {
     reachDirections: "Google Maps में रास्ता देखें",
     reachOpen: "नक्शा खोलें",
     mapTitle: "Google Maps पर श्री नारायण गौशाला संस्थान, रडू",
-    mapHint: "नक्शे को खींचकर घुमा सकते हैं और बड़ा-छोटा कर सकते हैं।",
     addressTitle: "पता",
     emailTitle: "ईमेल",
     phoneTitle: "मोबाइल",
@@ -230,6 +234,12 @@ export const T = {
     welcome: "Welcome to Shree Narayan Gaushala Sansthan, Radu (Chainpura).",
     ctaDonate: "Donate",
     ctaContact: "Contact us",
+    artAlt: "Drawing: a cow in a printed cloth and garland with her calf, under an arch",
+    quickDonate: "Donate",
+    quickDonateUpi: "By UPI or bank account",
+    quickAsk: "Ask us anything",
+    quickWay: "Get directions",
+    quickWayFrom: "About 18 km from Dhorimanna",
 
     aboutTitle: "About the Sansthan",
     about: [
@@ -242,7 +252,6 @@ export const T = {
       ["Registration no.", REGISTRATION.number],
       ["Registered on", "13 February 2020"],
       ["Act", "Rajasthan Societies Registration Act, 1958"],
-      ["District", "Barmer, Rajasthan"],
     ],
 
     workTitle: "What happens at the gaushala",
@@ -255,7 +264,7 @@ export const T = {
 
     helpTitle: "How you can help",
     help: [
-      ["Donate", "At the gaushala office or into the bank account. Every donation gets a receipt.", "donate", "See how to donate"],
+      ["Donate", "By UPI, into the bank account or at the gaushala office. Every donation gets a receipt.", "donate", "See how to donate"],
       ["Visit", "Come and see the cattle and the work for yourself.", "contact", "See the address"],
     ],
 
@@ -268,7 +277,6 @@ export const T = {
     pastTitle: "Past events",
     eventsSoonHead: "Date to be announced",
     eventsSoon: "The date of the next event will be put here as soon as it is fixed.",
-    eventsSoonBox: "Soon",
     eventsAll: "See all events",
     eventsAsk: "To ask about an event, write to:",
     eventLabels: { date: "Date", time: "Time", place: "Place" },
@@ -303,6 +311,7 @@ export const T = {
     upiMissing: "UPI details not given yet",
     askWhatsapp: "Ask on WhatsApp",
     askCall: "Call us",
+    receiptTitle: "Get your receipt",
     bankAfter: "After you send the money, write your name, the amount and the date to this email so that your receipt can be made:",
     bankAsk: "For the bank account details, ask at the gaushala office or write to:",
     privacyNote: "How your details are kept is set out in the",
@@ -315,7 +324,7 @@ export const T = {
     reachTitle: "How to reach the gaushala",
     reach: [
       "The gaushala is near Radu village, a short way off National Highway 68 (the Barmer–Sanchore road). From Dhorimanna, drive towards Sanchore; Radu is about 18 km along.",
-      "For the last stretch, press the button below: Google Maps will show the way to the gaushala on your phone.",
+      "For the last stretch, press “Get directions”: Google Maps will show the way to the gaushala on your phone.",
     ],
     reachTableTitle: "Distance by road",
     reachRows: [
@@ -329,7 +338,6 @@ export const T = {
     reachDirections: "Get directions in Google Maps",
     reachOpen: "Open the map",
     mapTitle: "Shree Narayan Gaushala Sansthan, Radu, on Google Maps",
-    mapHint: "You can drag the map and zoom in or out.",
     addressTitle: "Address",
     emailTitle: "Email",
     phoneTitle: "Mobile",

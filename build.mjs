@@ -148,10 +148,50 @@ ${socialIcons(t)}
 
 function smallCover(t, title, lede) {
   return `<div class="bootee cover small"><div class="wrap">
+<div>
 <p class="invocation" lang="hi">${esc(t.invocation)}</p>
 <h1>${esc(title)}</h1>
 ${lede ? `<p class="lede">${esc(lede)}</p>` : ""}
+</div>
+<img class="herd" src="/art/herd.svg" width="640" height="260" alt="">
 </div></div>`;
+}
+
+/** Ways to reach the gaushala that may be shown: only a wa.me link opens a chat. */
+const waUrl = OFFICIAL_LINKS.find((l) => l.key === "whatsapp" && l.url.startsWith("https://wa.me/") && (l.confirmed || PREVIEW))?.url;
+const telUrl = PHONE.value && (PHONE.confirmed || PREVIEW) ? `tel:${PHONE.value.replace(/[^+\d]/g, "")}` : "";
+const showUpi = Boolean(UPI.id && UPI.qr && (UPI.confirmed || PREVIEW));
+const showBank = BANK.confirmed || PREVIEW;
+const askButtons = (t) => [
+  waUrl && `<a class="btn line" href="${esc(waUrl)}" rel="noopener">${esc(t.askWhatsapp)}</a>`,
+  telUrl && `<a class="btn line" href="${esc(telUrl)}">${esc(t.askCall)}</a>`,
+].filter(Boolean).join("");
+
+/** Line drawings for the work and the quick links, on a 32 by 32 grid. */
+const DRAWN = {
+  shelter: "M4 15 16 5l12 10M7 13v14h18V13M12 27v-8a4 4 0 0 1 8 0v8",
+  fodder: "M16 28V9M16 14c0-5-3-8-7-9 0 5 2 9 7 9zM16 14c0-5 3-8 7-9 0 5-2 9-7 9zM16 22c0-5-4-7-9-7 1 5 4 7 9 7zM16 22c0-5 4-7 9-7-1 5-4 7-9 7zM8 28h16",
+  care: "M16 14c-2-4-8-3-8 1 0 4 5 6 8 9 3-3 8-5 8-9 0-4-6-5-8-1zM4 28h24M16 4v4M7 6l2 3M25 6l-2 3",
+  accounts: "M7 4h16a3 3 0 0 1 3 3v21H9a3 3 0 0 1-3-3V5M6 25a3 3 0 0 1 3-3h17M12 9h8M12 13h8M12 17h5",
+  donate: "M7 5h18M7 12h18M7 5h7a6 6 0 0 1 0 14H7l12 9",
+  call: "M7 4h5l3 7-3 3c1 3 3 5 6 6l3-3 7 3v5c0 2-1 3-3 3C13 27 5 19 4 7c0-2 1-3 3-3z",
+  way: "M16 29c6-8 9-12 9-16a9 9 0 0 0-18 0c0 4 3 8 9 16zM16 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+};
+const drawn = (k) => `<svg class="drawn" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="${DRAWN[k]}"/></svg>`;
+
+/** Short facts side by side on a wide screen, label beside value on a phone. "a · b" is two facts in one cell. */
+function strip(title, rows) {
+  return `<div class="ledger strip"><h3>${esc(title)}</h3><dl>
+${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v.split(" · ").map((x) => `<span>${esc(x).replaceAll("/", "/<wbr>")}</span>`).join(" ")}</dd></div>`).join("\n")}
+</dl></div>`;
+}
+
+/** Shown in place of events or photos while there are none: what will come, and what to do now. */
+function nothingYet(title, lines, actions) {
+  return `<section><div class="wrap"><div class="panel haldi yet">
+<div><h2>${esc(title)}</h2>${lines}<p class="actions">${actions}</p></div>
+<img src="/art/gaushala.svg" width="600" height="480" alt="">
+</div></div></section>`;
 }
 
 function ledger(title, rows, mark = "") {
@@ -192,14 +232,6 @@ ${e.text ? `<p class="text">${esc(e.text[L])}</p>` : ""}
 </article>`;
 }
 
-/** Shown in place of an event while no date is fixed. */
-function eventSoon(t) {
-  return `<div class="event soon">
-<p class="datebox" aria-hidden="true"><span class="month">${esc(t.eventsSoonBox)}</span></p>
-<div><h3>${esc(t.eventsSoonHead)}</h3><p class="text">${esc(t.eventsSoon)}</p></div>
-</div>`;
-}
-
 /** One photo or video. Without a file it is an empty frame that says what is coming. */
 function tile(t, m) {
   const L = t.lang, video = m.type === "video", cap = m.caption ? m.caption[L] : "";
@@ -229,7 +261,7 @@ const ICONS = {
 function socialIcons(t) {
   const items = OFFICIAL_LINKS.filter((l) => PREVIEW || (l.url && l.confirmed)).map((l) => {
     const name = t.linkNames[l.key];
-    const svg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[l.key]}"/></svg>`;
+    const svg = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[l.key]}"/></svg>`;
     const item = l.url
       ? `<a href="${esc(l.url)}"${/^https?:/.test(l.url) ? ' rel="noopener"' : ""} aria-label="${esc(name)}" title="${esc(name)}">${svg}</a>`
       : `<span role="img" aria-label="${esc(`${name}: ${t.linkSoon}`)}" title="${esc(`${name}: ${t.linkSoon}`)}">${svg}</span>`;
@@ -240,51 +272,59 @@ function socialIcons(t) {
 }
 
 function home(t) {
+  const quick = [
+    ["donate", url(t.lang, "donate"), t.quickDonate, showUpi ? t.quickDonateUpi : t.officeTitle],
+    telUrl && ["call", telUrl, t.askCall, PHONE.value],
+    waUrl && ["whatsapp", waUrl, t.linkNames.whatsapp, t.quickAsk],
+    ["way", MAP.directions, t.quickWay, t.quickWayFrom],
+  ].filter(Boolean);
   const body = `<div class="bootee cover big"><div class="wrap">
+<div class="words">
 <p class="invocation" lang="hi">${esc(t.invocation)}</p>
 <h1>${esc(t.org)}</h1>
 <p class="place">${esc(t.place)}</p>
-<div class="rule" aria-hidden="true"></div>
 <p class="welcome">${esc(t.welcome)}</p>
 <p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a><a class="btn ghost" href="${url(t.lang, "contact")}">${esc(t.ctaContact)}</a></p>
+</div>
+<img class="arch" src="/art/gaushala.svg" width="600" height="480" alt="${esc(t.artAlt)}">
 </div></div>
+<div class="wrap"><ul class="quick">${quick.map(([k, href, name, text]) => `<li><a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${k === "whatsapp" ? `<svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.whatsapp}"/></svg>` : drawn(k)}<span><b>${esc(name)}</b><span>${esc(text)}</span></span></a></li>`).join("")}</ul></div>
 
-<section><div class="wrap about">
+<section><div class="wrap">
+<div class="about">
 <div><h2>${esc(t.aboutTitle)}</h2><div class="prose">${t.about.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
-${ledger(t.regTitle, t.reg)}
+<div><h2>${esc(t.workTitle)}</h2>
+<ul class="patch">${t.work.map(([h, p], i) => `<li>${drawn(["shelter", "fodder", "care", "accounts"][i])}<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ul></div>
+</div>
+${strip(t.regTitle, t.reg)}
 </div></section>
 
 <section class="white"><div class="wrap">
-<h2>${esc(t.workTitle)}</h2>
-<ul class="grid4">${t.work.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ul>
-</div></section>
-
-<section><div class="wrap">
 <h2>${esc(t.helpTitle)}</h2>
-<div class="grid2">${t.help.map(([h, p, k, more]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><a class="more" href="${url(t.lang, k)}">${esc(more)} →</a></div>`).join("")}</div>
+<div class="pair">${t.help.map(([h, p, k, more]) => `<div class="panel ${k === "donate" ? "haldi" : "green"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions"><a class="btn ${k === "donate" ? "neel" : "light"}" href="${url(t.lang, k)}">${esc(more)}</a></p></div>${k === "donate" && showUpi ? `<img class="qr" src="${esc(UPI.qr)}" width="130" height="130" alt="${esc(t.upiQrAlt)}" loading="lazy">` : ""}${k === "contact" ? `<ul class="near">${t.reachRows.slice(0, 3).map(([place, far]) => `<li><b>${esc(place)}</b> ${esc(far.split(" · ")[0])}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
 </div></section>${upcoming.length ? `
 
-<section class="white" id="events"><div class="wrap">
+<section id="events"><div class="wrap">
 <h2>${esc(t.nextEventTitle)}</h2>
 <div class="events">${eventCard(t, upcoming[0])}</div>
-<p class="seeall"><a href="${url(t.lang, "events")}">${esc(t.eventsAll)} →</a></p>
+<p class="seeall"><a href="${url(t.lang, "events")}">${esc(t.eventsAll)}</a></p>
 </div></section>` : ""}${media("photo").length ? `
 
-<section${upcoming.length ? "" : ' class="white"'} id="gallery"><div class="wrap">
+<section${upcoming.length ? ' class="white"' : ""} id="gallery"><div class="wrap">
 <h2>${esc(t.galleryTitle)}</h2>
 <div class="tiles">${media("photo").slice(0, 4).map((m) => tile(t, m)).join("")}</div>
-<p class="seeall"><a href="${url(t.lang, "gallery")}">${esc(t.galleryAll)} →</a></p>
+<p class="seeall"><a href="${url(t.lang, "gallery")}">${esc(t.galleryAll)}</a></p>
 </div></section>` : ""}`;
   return layout(t, "home", { title: t.homeTitle, description: t.homeDesc, body });
 }
 
 function events(t) {
   const body = `${smallCover(t, t.eventsTitle, t.eventsIntro)}
-<section><div class="wrap">
+${upcoming.length ? `<section><div class="wrap">
 <h2>${esc(t.upcomingTitle)}</h2>
-<div class="events">${upcoming.length ? upcoming.map((e) => eventCard(t, e)).join("\n") : eventSoon(t)}</div>
+<div class="events">${upcoming.map((e) => eventCard(t, e)).join("\n")}</div>
 <p class="note">${esc(t.eventsAsk)} ${mail(EMAIL)}</p>
-</div></section>${past.length ? `
+</div></section>` : nothingYet(t.eventsSoonHead, `<p>${esc(t.eventsSoon)}</p><p>${esc(t.eventsAsk)} ${mail(EMAIL)}</p>`, askButtons(t))}${past.length ? `
 
 <section class="white"><div class="wrap">
 <h2>${esc(t.pastTitle)}</h2>
@@ -314,9 +354,7 @@ function gallery(t) {
 <h2>${esc(title)}</h2>
 <div class="${cls}">${media(type).map((m) => tile(t, m)).join("")}</div>
 </div></section>`).join("\n\n");
-  const soon = `<section><div class="wrap narrow">
-<div class="card"><h2>${esc(t.gallerySoon)}</h2><p>${esc(t.galleryVisit)}</p><p class="actions"><a class="btn neel" href="${url(t.lang, "contact")}">${esc(t.galleryVisitLink)}</a></p></div>
-</div></section>`;
+  const soon = nothingYet(t.gallerySoon, `<p>${esc(t.galleryVisit)}</p>`, `<a class="btn neel" href="${url(t.lang, "contact")}">${esc(t.galleryVisitLink)}</a>`);
   const body = `${smallCover(t, t.galleryTitle, t.galleryIntro)}
 ${sections || soon}`;
   return layout(t, "gallery", { title: t.galleryPageTitle, description: t.galleryDesc, body });
@@ -325,34 +363,29 @@ ${sections || soon}`;
 function donate(t) {
   const hi = t.lang === "hi";
   const L = t.bankLabels;
-  const showBank = BANK.confirmed || PREVIEW;
   const bank = showBank
-    ? `${ledger(t.bankTitle, [
+    ? ledger(t.bankTitle, [
         ...(BANK.accountNameHi && BANK.accountNameEn ? [[L.name, hi ? BANK.accountNameHi : BANK.accountNameEn]] : []),
         [L.number, BANK.accountNumber, "figure"],
         [L.ifsc, BANK.ifsc, "figure"],
         [L.bank, hi ? BANK.bankHi : BANK.bankEn],
         [L.branch, hi ? BANK.branchHi : BANK.branchEn],
-      ], BANK.confirmed ? "" : todo(t))}`
-    : `<div class="card"><h3>${esc(t.bankTitle)}</h3><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div>`;
-  const showUpi = UPI.id && UPI.qr && (UPI.confirmed || PREVIEW);
+      ], BANK.confirmed ? "" : todo(t))
+    : `<div class="panel plain"><div><h2>${esc(t.bankTitle)}</h2><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div></div>`;
   const upiLink = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
   const upi = showUpi
-    ? `<div class="card upi"><div><h3>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h3><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><img src="${esc(UPI.qr)}" width="200" height="200" alt="${esc(t.upiQrAlt)}"></div>`
-    : PREVIEW ? `<div class="card"><h3>${esc(t.upiTitle)}${todo(t)}</h3><p>${esc(t.upiMissing)}</p></div>` : "";
-  // Quick ways to ask, once the gaushala has confirmed them. Only a wa.me link opens a chat.
-  const wa = OFFICIAL_LINKS.find((l) => l.key === "whatsapp" && l.url.startsWith("https://wa.me/") && (l.confirmed || PREVIEW));
-  const ask = [
-    wa && `<a class="btn line" href="${esc(wa.url)}" rel="noopener">${esc(t.askWhatsapp)}</a>`,
-    PHONE.value && (PHONE.confirmed || PREVIEW) && `<a class="btn line" href="tel:${esc(PHONE.value.replace(/[^+\d]/g, ""))}">${esc(t.askCall)}</a>`,
-  ].filter(Boolean).join("");
+    ? `<div class="panel haldi upi"><div><h2>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h2><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><img class="qr" src="${esc(UPI.qr)}" width="200" height="200" alt="${esc(t.upiQrAlt)}"></div>`
+    : PREVIEW ? `<div class="panel haldi"><div><h2>${esc(t.upiTitle)}${todo(t)}</h2><p>${esc(t.upiMissing)}</p></div></div>` : "";
+  const ask = askButtons(t);
+  const receipt = showBank || showUpi ? `<div class="panel plain"><div><h2>${esc(t.receiptTitle)}</h2><p>${esc(t.bankAfter)} ${mail(EMAIL)}</p>${ask ? `<p class="actions">${ask}</p>` : ""}</div></div>` : "";
   const body = `${smallCover(t, t.donateTitle, t.donateIntro)}
-<section><div class="wrap narrow stack">
-<div class="card"><h3>${esc(t.officeTitle)}</h3><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a></p></div>
+<section><div class="wrap">
+<div class="pair">
 ${upi}
-<div>${bank}</div>
-${showBank || showUpi ? `<p class="note">${esc(t.bankAfter)} ${mail(EMAIL)}</p>` : ""}
-${ask ? `<p class="actions">${ask}</p>` : ""}
+${bank}
+${receipt}
+<div class="panel green"><div><h2>${esc(t.officeTitle)}</h2><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn light" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a></p></div></div>
+</div>
 <p class="note">${esc(t.privacyNote)} <a href="${PATHS.privacy}">${esc(t.privacyLink)}</a>${hi ? " " : ""}${esc(t.privacyNoteEnd)}</p>
 </div></section>`;
   return layout(t, "donate", { title: t.donatePageTitle, description: t.donateDesc, body });
@@ -365,32 +398,30 @@ function mapEmbed(lang) {
 }
 
 function contact(t) {
-  const phone = PHONE.value && (PHONE.confirmed || PREVIEW)
-    ? `<div class="card"><h3>${esc(t.phoneTitle)}${PHONE.confirmed ? "" : todo(t)}</h3><p><a class="email" href="tel:${esc(PHONE.value.replace(/[^+\d]/g, ""))}">${esc(PHONE.value)}</a></p></div>`
-    : PREVIEW ? `<div class="card"><h3>${esc(t.phoneTitle)}${todo(t)}</h3><p>${esc(t.phoneMissing)}</p></div>` : "";
-  const body = `${smallCover(t, t.contactTitle, "")}
-<section><div class="wrap"><div class="grid2" style="margin-top:0">
-<div class="card"><h3>${esc(t.addressTitle)}</h3><address>${t.address.map(esc).join("<br>")}</address></div>
-<div class="card"><h3>${esc(t.emailTitle)}</h3><p>${mail(EMAIL)}</p></div>
-${phone}
-</div></div></section>
-
-<section class="white" id="reach"><div class="wrap">
-<h2>${esc(t.reachTitle)}</h2>
+  const rows = [
+    [t.addressTitle, `<address>${t.address.map(esc).join("<br>")}</address>`],
+    telUrl ? [t.phoneTitle, `<a class="email" href="${esc(telUrl)}">${esc(PHONE.value)}</a>${PHONE.confirmed ? "" : todo(t)}`]
+      : PREVIEW && [t.phoneTitle, `${esc(t.phoneMissing)}${todo(t)}`],
+    [t.emailTitle, mail(EMAIL)],
+  ].filter(Boolean);
+  const ask = askButtons(t);
+  const body = `${smallCover(t, t.contactTitle, t.place)}
+<section id="reach"><div class="wrap">
+<div class="find">
+<div class="panel haldi"><div>
+<dl class="facts">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
+${ask ? `<p class="actions">${ask}</p>` : ""}
+</div></div>
 <figure class="map">
 <iframe src="${esc(mapEmbed(t.lang))}" title="${esc(t.mapTitle)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-<figcaption>${esc(t.mapHint)}</figcaption>
 </figure>
-<div class="reach">
-<div>
-<div class="prose">${t.reach.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+</div>
+<div class="way">
+<div><h2>${esc(t.reachTitle)}</h2><div class="prose">${t.reach.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
 <p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a><a class="btn line" href="${esc(MAP.link)}" rel="noopener">${esc(t.reachOpen)}</a></p>
 </div>
-<div>
-${ledger(t.reachTableTitle, t.reachRows)}
+${strip(t.reachTableTitle, t.reachRows)}
 <p class="note">${esc(t.reachNote)}</p>
-</div>
-</div>
 </div></section>`;
   return layout(t, "contact", { title: t.contactPageTitle, description: t.contactDesc, body });
 }
