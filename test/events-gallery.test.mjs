@@ -1,0 +1,109 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { T } from "../content/site.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "..");
+const made = [];
+after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+/** Builds the site into a throwaway folder and returns a reader for its pages. */
+function build({ preview = false, fixtures = false, date = "2027-03-01" } = {}) {
+  const out = mkdtempSync(join(tmpdir(), "gaushala-site-"));
+  made.push(out);
+  const env = { ...process.env, SITE_OUT: out, BUILD_DATE: date };
+  if (fixtures) Object.assign(env, { EVENTS_FILE: join(HERE, "fixtures/events.mjs"), GALLERY_FILE: join(HERE, "fixtures/gallery.mjs") });
+  execFileSync("node", ["build.mjs", ...(preview ? ["--preview"] : [])], { cwd: ROOT, env });
+  return (p) => readFileSync(join(out, p), "utf8");
+}
+const between = (html, from, to) => html.slice(html.indexOf(from), to ? html.indexOf(to, html.indexOf(from)) : undefined);
+
+const live = build();
+const preview = build({ preview: true, date: "2027-01-01" });
+const full = build({ fixtures: true });
+
+test("every page links to Events and Gallery in its own language", () => {
+  for (const [lang, path, pre] of [["hi", "index.html", ""], ["en", "en/index.html", "/en"], ["en", "en/donate/index.html", "/en"]]) {
+    const html = live(path);
+    assert.ok(html.includes(`<a href="${pre}/events/">${T[lang].nav.events}</a>`));
+    assert.ok(html.includes(`<a href="${pre}/gallery/">${T[lang].nav.gallery}</a>`));
+  }
+});
+
+test("with nothing confirmed, the real site shows placeholders and no sample text", () => {
+  for (const [lang, pre] of [["hi", ""], ["en", "en/"]]) {
+    const t = T[lang];
+    const home = live(`${pre}index.html`), ev = live(`${pre}events/index.html`), gal = live(`${pre}gallery/index.html`);
+    for (const html of [home, ev]) assert.ok(html.includes(t.eventsSoonHead) && html.includes(t.eventsSoon));
+    assert.ok(home.includes(t.nextEventTitle) && home.includes(t.galleryTitle));
+    assert.ok(!ev.includes(`<h2>${t.pastTitle}`));
+    assert.ok(gal.includes(t.gallerySoon));
+    assert.equal(gal.split(`<span>${t.photoSoon}</span>`).length - 1, 6);
+    assert.equal(gal.split(`<span>${t.videoSoon}</span>`).length - 1, 3);
+    assert.equal(home.split(`<span>${t.photoSoon}</span>`).length - 1, 4);
+    for (const html of [home, ev, gal]) assert.ok(!/नमूना|Sample/.test(html), "sample text must not reach the real site");
+  }
+});
+
+test("pages with nothing real on them are kept out of search engines", () => {
+  assert.ok(live("events/index.html").includes('<meta name="robots" content="noindex">'));
+  assert.ok(live("en/gallery/index.html").includes('<meta name="robots" content="noindex">'));
+  assert.ok(!live("index.html").includes("noindex"));
+  const sitemap = live("sitemap.xml");
+  assert.ok(!sitemap.includes("/events/") && !sitemap.includes("/gallery/"));
+});
+
+test("the preview shows the sample entries with a to-confirm mark", () => {
+  const ev = preview("en/events/index.html"), gal = preview("en/gallery/index.html"), home = preview("en/index.html");
+  assert.ok(ev.includes('Sample event: the name goes here <span class="todo">To confirm</span>'));
+  assert.ok(ev.includes("15 February 2027, Monday"));
+  assert.ok(ev.includes("10 April to 12 April 2027"));
+  assert.ok(between(ev, T.en.pastTitle).includes("Sample event: one that is over"));
+  assert.ok(gal.includes("Sample: the photo") && gal.includes('<span class="todo">To confirm</span>'));
+  assert.ok(home.includes("Sample event: the name goes here"));
+  assert.ok(preview("events/index.html").includes("15 फ़रवरी 2027, सोमवार") || preview("events/index.html").includes("15 फरवरी 2027, सोमवार"));
+});
+
+test("the home page shows only the next confirmed event", () => {
+  const section = between(full("en/index.html"), 'id="events"', "</section>");
+  assert.ok(section.includes("Ends today"), "an event is still upcoming on its last day");
+  for (const other of ["Next event", "Later event", "Old event", "Unconfirmed event"]) assert.ok(!section.includes(other));
+  const later = between(build({ fixtures: true, date: "2027-03-02" })("en/index.html"), 'id="events"', "</section>");
+  assert.ok(later.includes("Next event") && !later.includes("Ends today"));
+  assert.ok(later.includes('<time datetime="2027-03-09">9 March 2027, Tuesday</time>') && later.includes("8 am") && later.includes("Gaushala grounds"));
+});
+
+test("the events page lists upcoming events soonest first, then past events latest first", () => {
+  const html = full("en/events/index.html");
+  const order = ["Ends today", "Next event", "Later event", T.en.pastTitle, "Old event"].map((x) => html.indexOf(x));
+  assert.ok(order.every((i) => i > 0) && order.every((i, n) => n === 0 || i > order[n - 1]), String(order));
+  assert.ok(!html.includes("Unconfirmed event") && !html.includes(T.en.eventsSoonHead));
+  assert.ok(html.includes("Details &lt;here&gt;"));
+  assert.ok(full("events/index.html").includes("अगला कार्यक्रम"));
+});
+
+test("search engines are told about confirmed upcoming events, and the pages are listed", () => {
+  const html = full("en/events/index.html");
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.deepEqual(data.map((e) => [e.name, e.startDate, e.endDate]), [["Ends today", "2027-02-27", "2027-03-01"], ["Next event", "2027-03-09", "2027-03-09"], ["Later event", "2027-05-02", "2027-05-02"]]);
+  assert.ok(data.every((e) => e["@type"] === "Event" && e.location.address.includes("Rajasthan")));
+  assert.ok(!html.includes("noindex") && !full("gallery/index.html").includes("noindex"));
+  const sitemap = full("sitemap.xml");
+  for (const p of ["/events/", "/en/events/", "/gallery/", "/en/gallery/"]) assert.ok(sitemap.includes(`<loc>https://shreenarayangaushala.org${p}</loc>`));
+});
+
+test("the gallery shows confirmed photos and videos", () => {
+  const html = full("en/gallery/index.html");
+  assert.ok(html.includes('<a class="frame" href="/media/p5.jpg"><img src="/media/p5.jpg" width="1600" height="1200" alt="Photo 5" loading="lazy" decoding="async"></a>'));
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=abc123XYZ_-"') && html.includes('<img src="/media/v1.jpg" alt=""'));
+  assert.ok(html.includes('<video class="frame" controls preload="none" poster="/media/v2.jpg" src="/media/v2.mp4"></video>'));
+  assert.ok(!html.includes("secret.jpg") && !html.includes(T.en.photoSoon) && !html.includes(T.en.gallerySoon));
+  assert.ok(full("gallery/index.html").includes("यूट्यूब वीडियो"));
+  const home = between(full("en/index.html"), 'id="gallery"', "</section>");
+  assert.ok(home.includes("p4.jpg") && !home.includes("p5.jpg") && !home.includes("v1.jpg"));
+});

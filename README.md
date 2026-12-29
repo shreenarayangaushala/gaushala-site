@@ -13,6 +13,25 @@ the same as the one in the management app.
 Write only what is true and checked. A fact marked `confirmed: false` (bank details, mobile number)
 is shown in the preview with a "to confirm" mark and is left out of the real site.
 
+## Events
+
+Events are in `content/events.mjs`: one entry per event with its date, name, place and a few lines,
+in both languages. The next event is shown on the home page and all of them on the Events page. The
+site is rebuilt every night, so an event moves to "past events" by itself the day after it ends.
+
+While no event is confirmed, the real site says the date is to be announced. The sample entries in
+the file are shown only in the preview.
+
+## Photos and videos
+
+Put photo files in `static/media/` and list them in `content/gallery.mjs` with a caption in both
+languages. A video is either a YouTube video (give its id and a still picture) or a short file in
+`static/media/`. The first four photos are also shown on the home page. Keep each photo under about
+400 KB; use only pictures the gaushala took or may show.
+
+While there are no confirmed photos or videos, the real site shows empty frames that say they are
+coming. Until a page has something real on it, search engines are asked not to list it.
+
 ## Map and how to reach
 
 The contact page shows a snapshot of the gaushala's Google Maps listing (`static/map.webp`) and the
