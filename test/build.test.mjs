@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAP, T } from "../content/site.mjs";
+import { EMAIL, MAP, OFFICIAL_LINKS, T } from "../content/site.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 execFileSync("node", ["build.mjs"], { cwd: ROOT });
@@ -29,3 +29,23 @@ test("search engines are told where the gaushala is", () => {
   const html = page("index.html");
   assert.ok(html.includes(`"latitude":${MAP.lat}`) && html.includes(`"longitude":${MAP.lng}`));
 });
+
+for (const [lang, paths] of [["hi", ["index.html", "contact/index.html"]], ["en", ["en/index.html", "en/contact/index.html"]]]) {
+  for (const path of paths) {
+    test(`official links (${lang}, ${path}): every channel is listed, real link or "coming soon"`, () => {
+      const html = page(path), t = T[lang];
+      const section = html.slice(html.indexOf('id="links"'));
+      assert.ok(section.includes(t.linksTitle));
+      for (const l of OFFICIAL_LINKS) {
+        const item = section.match(new RegExp(`<li data-link="${l.key}">(.*?)</li>`))?.[1];
+        assert.ok(item, `${l.key} is listed`);
+        assert.ok(item.includes(t.linkNames[l.key]));
+        if (l.url && l.confirmed) assert.ok(item.includes(`href="${l.url}"`) && !item.includes(t.linkSoon));
+        else assert.ok(item.includes(t.linkSoon) && !item.includes("href="), `${l.key} has no link until confirmed`);
+      }
+      assert.ok(section.includes(`href="mailto:${EMAIL}"`));
+    });
+  }
+}
+
+test("the real site carries no preview marks", () => assert.ok(!page("contact/index.html").includes('class="todo"')));
