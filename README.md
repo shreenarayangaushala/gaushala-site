@@ -32,11 +32,19 @@ languages. A video is either a YouTube video (give its id and a still picture) o
 While there are no confirmed photos or videos, the real site shows empty frames that say they are
 coming. Until a page has something real on it, search engines are asked not to list it.
 
+## Official links (Facebook, WhatsApp, Instagram, YouTube, email)
+
+The home and contact pages end with an "Official links" section. The list is `OFFICIAL_LINKS` in
+`content/site.mjs`. A channel with no address, or one not yet confirmed, shows "coming soon" on the
+real site. To put one live, paste its address in `url` and set `confirmed: true`.
+
 ## Map and how to reach
 
-The contact page shows a snapshot of the gaushala's Google Maps listing (`static/map.webp`) and the
-road distances. The place, the links and the distances are in `content/site.mjs` (`MAP`, `reachRows`).
-The distances are Google Maps driving routes; check them again if a road changes.
+The contact page shows the gaushala's Google Maps listing as a live map (Google's own embed, no key
+and no cost) with the road distances below it. The place, the links and the distances are in
+`content/site.mjs` (`MAP`, `reachRows`). The pin and its name come from the Google listing: to change
+the name on the map, correct the listing on Google Maps. The distances are Google Maps driving
+routes; check them again if a road changes.
 
 ## See it on this computer
 

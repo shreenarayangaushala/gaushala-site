@@ -12,7 +12,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALSO_KNOWN_AS, BANK, EMAIL, MAP, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
+import { ALSO_KNOWN_AS, BANK, EMAIL, MAP, OFFICIAL_LINKS, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
 import { POLICIES, UPDATED, EMAIL as PRIVACY_EMAIL } from "./content/privacy.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -74,6 +74,8 @@ function jsonLd(t) {
     hasMap: MAP.link,
   };
   if (PHONE.value && PHONE.confirmed) org.telephone = PHONE.value;
+  const sameAs = OFFICIAL_LINKS.filter((l) => l.confirmed && /^https:/.test(l.url)).map((l) => l.url);
+  if (sameAs.length) org.sameAs = sameAs;
   const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL + "/", name: t.org, alternateName: t.orgShort, inLanguage: ["hi", "en"], publisher: { "@id": `${SITE_URL}/#org` } };
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site] }).replace(/</g, "\\u003c");
 }
@@ -206,6 +208,26 @@ function tile(t, m) {
   return `<figure class="tile${video ? " video" : ""}">${frame}${cap ? `<figcaption>${esc(cap)}${m.confirmed ? "" : todo(t)}</figcaption>` : ""}</figure>`;
 }
 
+/**
+ * The official pages. A link that is filled in and confirmed is a real link; one that is filled in
+ * but not confirmed is a link only in the preview; the rest say "coming soon".
+ */
+function officialLinks(t, white) {
+  const items = OFFICIAL_LINKS.map((l) => {
+    const show = l.url && (l.confirmed || PREVIEW);
+    const text = l.label || l.url.replace(/^(https?:\/\/|mailto:)/, "").replace(/\/$/, "");
+    const value = show
+      ? `<a class="email" href="${esc(l.url)}"${/^https?:/.test(l.url) ? ' rel="noopener"' : ""}>${esc(text)}</a>`
+      : `<span class="soon">${esc(t.linkSoon)}</span>`;
+    return `<li data-link="${l.key}"><h3>${esc(t.linkNames[l.key])}${l.confirmed ? "" : todo(t)}</h3><p>${value}</p></li>`;
+  }).join("");
+  return `<section${white ? ' class="white"' : ""} id="links"><div class="wrap">
+<h2>${esc(t.linksTitle)}</h2>
+<p class="note">${esc(t.linksIntro)}</p>
+<ul class="links">${items}</ul>
+</div></section>`;
+}
+
 function home(t) {
   const body = `<div class="bootee cover big"><div class="wrap">
 <p class="invocation" lang="hi">${esc(t.invocation)}</p>
@@ -241,7 +263,9 @@ ${ledger(t.regTitle, t.reg)}
 <h2>${esc(t.galleryTitle)}</h2>
 <div class="tiles">${media("photo").slice(0, 4).map((m) => tile(t, m)).join("")}</div>
 <p class="seeall"><a href="${url(t.lang, "gallery")}">${esc(t.galleryAll)} →</a></p>
-</div></section>`;
+</div></section>
+
+${officialLinks(t, false)}`;
   return layout(t, "home", { title: t.homeTitle, description: t.homeDesc, body });
 }
 
@@ -312,6 +336,12 @@ function donate(t) {
   return layout(t, "donate", { title: t.donatePageTitle, description: t.donateDesc, body });
 }
 
+/** Google's own embed address for a place: a live map with the listing's pin, in the page's language. */
+function mapEmbed(lang) {
+  const place = `!1s${encodeURIComponent(MAP.placeId)}!2s${encodeURIComponent(MAP.placeName)}`;
+  return `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d${MAP.span}!2d${MAP.lng}!3d${MAP.lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2${place}!5e0!3m2!1s${lang}!2sin`;
+}
+
 function contact(t) {
   const phone = PHONE.value && (PHONE.confirmed || PREVIEW)
     ? `<div class="card"><h3>${esc(t.phoneTitle)}${PHONE.confirmed ? "" : todo(t)}</h3><p><a class="email" href="tel:${esc(PHONE.value.replace(/[^+\d]/g, ""))}">${esc(PHONE.value)}</a></p></div>`
@@ -325,19 +355,23 @@ ${phone}
 
 <section class="white" id="reach"><div class="wrap">
 <h2>${esc(t.reachTitle)}</h2>
-<div class="reach">
 <figure class="map">
-<a href="${esc(MAP.link)}" rel="noopener"><img src="${MAP.image}" width="${MAP.width}" height="${MAP.height}" alt="${esc(t.mapAlt)}" decoding="async"></a>
-<figcaption>${esc(t.mapCredit)}: ${esc(MAP.credit)}</figcaption>
+<iframe src="${esc(mapEmbed(t.lang))}" title="${esc(t.mapTitle)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+<figcaption>${esc(t.mapHint)}</figcaption>
 </figure>
+<div class="reach">
 <div>
 <div class="prose">${t.reach.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
 <p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a><a class="btn line" href="${esc(MAP.link)}" rel="noopener">${esc(t.reachOpen)}</a></p>
+</div>
+<div>
 ${ledger(t.reachTableTitle, t.reachRows)}
 <p class="note">${esc(t.reachNote)}</p>
 </div>
 </div>
-</div></section>`;
+</div></section>
+
+${officialLinks(t, false)}`;
   return layout(t, "contact", { title: t.contactPageTitle, description: t.contactDesc, body });
 }
 
@@ -408,4 +442,6 @@ if (!PREVIEW) {
   if (!PHONE.confirmed || !PHONE.value) console.log("  Left out: mobile number (not given or not confirmed)");
   if (EMPTY.events) console.log("  Events: none confirmed, so the pages say the date is to be announced");
   if (EMPTY.gallery) console.log("  Gallery: no confirmed photos or videos, so the pages show empty frames");
+  const soon = OFFICIAL_LINKS.filter((l) => !l.url || !l.confirmed).map((l) => l.key);
+  if (soon.length) console.log(`  Shown as "coming soon": ${soon.join(", ")} (link not given or not confirmed)`);
 }
