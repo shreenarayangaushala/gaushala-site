@@ -31,20 +31,30 @@ test("search engines are told where the gaushala is", () => {
 });
 
 for (const [lang, path] of [["hi", "index.html"], ["hi", "donate/index.html"], ["en", "en/index.html"], ["en", "en/contact/index.html"], ["hi", "privacy/index.html"], ["hi", "404.html"]]) {
-  test(`footer icons (${path}): every channel has an icon, linked only once confirmed`, () => {
+  test(`footer icons (${path}): a channel has an icon only once its link is confirmed`, () => {
     const html = page(path), t = T[lang];
     const footer = html.slice(html.indexOf("<footer"));
     for (const l of OFFICIAL_LINKS) {
       const item = footer.match(new RegExp(`<li data-link="${l.key}">(.*?)</li>`))?.[1];
+      if (!l.url || !l.confirmed) { assert.ok(!item, `${l.key} is left out until confirmed`); continue; }
       assert.ok(item, `${l.key} is in the footer`);
       assert.ok(item.includes("<svg"), `${l.key} has an icon`);
       assert.ok(item.includes(`aria-label="${t.linkNames[l.key]}`), `${l.key} is named for screen readers`);
-      if (l.url && l.confirmed) assert.ok(item.includes(`href="${l.url}"`));
-      else assert.ok(item.includes(t.linkSoon) && !item.includes("href="), `${l.key} has no link until confirmed`);
+      assert.ok(item.includes(`href="${l.url}"`));
     }
     assert.ok(footer.includes(`href="mailto:${EMAIL}"`));
   });
 }
+
+test("a donate button stays in reach on every page but Donate, the policy and the 404 page", () => {
+  for (const [p, href] of [["index.html", "/donate/"], ["events/index.html", "/donate/"], ["en/gallery/index.html", "/en/donate/"], ["en/contact/index.html", "/en/donate/"]])
+    assert.match(page(p), new RegExp(`<div class="donatebar[^"]*"><a class="btn haldi" href="${href}">`));
+  for (const p of ["donate/index.html", "en/donate/index.html", "privacy/index.html", "404.html"]) assert.ok(!page(p).includes("donatebar"));
+});
+
+test("a long email address may break only after the @", () => {
+  assert.ok(page("contact/index.html").includes(`>${EMAIL.replace("@", "@<wbr>")}</a>`));
+});
 
 test("there is no official links section in the page body", () => {
   for (const p of ["index.html", "en/contact/index.html"]) assert.ok(!page(p).includes('id="links"'));

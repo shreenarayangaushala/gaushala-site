@@ -7,23 +7,25 @@
  *                             search engines are told to stay away
  *
  * For tests: SITE_OUT sets the output folder, BUILD_DATE ("YYYY-MM-DD") sets today's date, and
- * EVENTS_FILE and GALLERY_FILE give other files to read the events and the gallery from.
+ * EVENTS_FILE, GALLERY_FILE and SITE_FILE give other files to read the events, the gallery and the
+ * facts from.
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALSO_KNOWN_AS, BANK, EMAIL, MAP, OFFICIAL_LINKS, PHONE, REGISTRATION, SITE_URL, T } from "./content/site.mjs";
 import { POLICIES, UPDATED, EMAIL as PRIVACY_EMAIL } from "./content/privacy.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = process.env.SITE_OUT || join(ROOT, "dist");
 const PREVIEW = process.argv.includes("--preview");
+const { ALSO_KNOWN_AS, BANK, EMAIL, MAP, OFFICIAL_LINKS, PHONE, REGISTRATION, SITE_URL, T, UPI } = await import(process.env.SITE_FILE || "./content/site.mjs");
 const { EVENTS } = await import(process.env.EVENTS_FILE || "./content/events.mjs");
 const { MEDIA } = await import(process.env.GALLERY_FILE || "./content/gallery.mjs");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const todo = (t) => (PREVIEW ? ` <span class="todo">${esc(t.toConfirm)}</span>` : "");
-const mail = (addr) => `<a class="email" href="mailto:${esc(addr)}">${esc(addr)}</a>`;
+/** On a narrow phone a long address may break after the @, and not in the middle of a word. */
+const mail = (addr) => `<a class="email" href="mailto:${esc(addr)}">${esc(addr).replace("@", "@<wbr>")}</a>`;
 
 /** Page paths, the same in both languages apart from the /en prefix. */
 const PATHS = { home: "/", events: "/events/", gallery: "/gallery/", donate: "/donate/", contact: "/contact/", privacy: "/privacy/" };
@@ -38,12 +40,7 @@ const shownEvents = EVENTS.filter((e) => e.confirmed || PREVIEW).sort((a, b) => 
 const upcoming = shownEvents.filter((e) => lastDay(e) >= TODAY);
 const past = shownEvents.filter((e) => lastDay(e) < TODAY).reverse();
 const shownMedia = MEDIA.filter((m) => m.confirmed || PREVIEW);
-/** Until there is something real to show, these are the empty frames on the real site. */
-const EMPTY_MEDIA = [...Array(6).fill({ type: "photo" }), ...Array(3).fill({ type: "video" })];
-const media = (type) => {
-  const real = shownMedia.filter((m) => m.type === type);
-  return real.length ? real : EMPTY_MEDIA.filter((m) => m.type === type);
-};
+const media = (type) => shownMedia.filter((m) => m.type === type);
 /** A page with nothing real on it yet is kept out of search engines and the sitemap. */
 const EMPTY = { events: !EVENTS.some((e) => e.confirmed), gallery: !MEDIA.some((m) => m.confirmed) };
 
@@ -78,6 +75,12 @@ function jsonLd(t) {
   if (sameAs.length) org.sameAs = sameAs;
   const site = { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL + "/", name: t.org, alternateName: t.orgShort, inLanguage: ["hi", "en"], publisher: { "@id": `${SITE_URL}/#org` } };
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site] }).replace(/</g, "\\u003c");
+}
+
+/** Phones only: a donate button that stays at the bottom of the screen and comes to rest above the footer. */
+function donateBar(t, key) {
+  if (!["home", "events", "gallery", "contact"].includes(key)) return "";
+  return `<div class="donatebar${key === "home" ? " late" : ""}"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a></div>\n`;
 }
 
 function layout(t, key, { title, description, body, head = "" }) {
@@ -126,7 +129,7 @@ ${langSwitch(t, key)}
 <main id="main">
 ${body}
 </main>
-<footer class="bootee"><div class="wrap">
+${donateBar(t, key)}<footer class="bootee"><div class="wrap">
 <div>
 <p class="name">${esc(t.org)}</p>
 <p>${esc(t.place)} 344704</p>
@@ -220,18 +223,19 @@ const ICONS = {
 
 /**
  * The official pages, as a row of icons in the footer of every page. A link that is filled in and
- * confirmed is a real link; one filled in but not confirmed is a link only in the preview; the rest
- * are the same icon without a link, marked "coming soon" for screen readers and on hover.
+ * confirmed is on the real site; the rest are left out there. The preview shows all of them: a link
+ * that is not confirmed yet works, and one not filled in is a faint icon marked "coming soon".
  */
 function socialIcons(t) {
-  const items = OFFICIAL_LINKS.map((l) => {
+  const items = OFFICIAL_LINKS.filter((l) => PREVIEW || (l.url && l.confirmed)).map((l) => {
     const name = t.linkNames[l.key];
     const svg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[l.key]}"/></svg>`;
-    const item = l.url && (l.confirmed || PREVIEW)
+    const item = l.url
       ? `<a href="${esc(l.url)}"${/^https?:/.test(l.url) ? ' rel="noopener"' : ""} aria-label="${esc(name)}" title="${esc(name)}">${svg}</a>`
       : `<span role="img" aria-label="${esc(`${name}: ${t.linkSoon}`)}" title="${esc(`${name}: ${t.linkSoon}`)}">${svg}</span>`;
     return `<li data-link="${l.key}">${item}</li>`;
   }).join("");
+  if (!items) return "";
   return `<ul class="social" aria-label="${esc(t.linksTitle)}">${items}</ul>`;
 }
 
@@ -244,12 +248,6 @@ function home(t) {
 <p class="welcome">${esc(t.welcome)}</p>
 <p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a><a class="btn ghost" href="${url(t.lang, "contact")}">${esc(t.ctaContact)}</a></p>
 </div></div>
-
-<section class="white" id="events"><div class="wrap">
-<h2>${esc(t.nextEventTitle)}</h2>
-<div class="events">${upcoming.length ? eventCard(t, upcoming[0]) : eventSoon(t)}</div>
-<p class="seeall"><a href="${url(t.lang, "events")}">${esc(t.eventsAll)} →</a></p>
-</div></section>
 
 <section><div class="wrap about">
 <div><h2>${esc(t.aboutTitle)}</h2><div class="prose">${t.about.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
@@ -264,13 +262,19 @@ ${ledger(t.regTitle, t.reg)}
 <section><div class="wrap">
 <h2>${esc(t.helpTitle)}</h2>
 <div class="grid2">${t.help.map(([h, p, k, more]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><a class="more" href="${url(t.lang, k)}">${esc(more)} →</a></div>`).join("")}</div>
-</div></section>
+</div></section>${upcoming.length ? `
 
-<section class="white" id="gallery"><div class="wrap">
+<section class="white" id="events"><div class="wrap">
+<h2>${esc(t.nextEventTitle)}</h2>
+<div class="events">${eventCard(t, upcoming[0])}</div>
+<p class="seeall"><a href="${url(t.lang, "events")}">${esc(t.eventsAll)} →</a></p>
+</div></section>` : ""}${media("photo").length ? `
+
+<section${upcoming.length ? "" : ' class="white"'} id="gallery"><div class="wrap">
 <h2>${esc(t.galleryTitle)}</h2>
 <div class="tiles">${media("photo").slice(0, 4).map((m) => tile(t, m)).join("")}</div>
 <p class="seeall"><a href="${url(t.lang, "gallery")}">${esc(t.galleryAll)} →</a></p>
-</div></section>`;
+</div></section>` : ""}`;
   return layout(t, "home", { title: t.homeTitle, description: t.homeDesc, body });
 }
 
@@ -304,17 +308,17 @@ function events(t) {
 }
 
 function gallery(t) {
-  const soon = shownMedia.length ? "" : `\n<p class="note">${esc(t.gallerySoon)}</p>`;
-  const body = `${smallCover(t, t.galleryTitle, t.galleryIntro)}
-<section><div class="wrap">
-<h2>${esc(t.photosTitle)}</h2>${soon}
-<div class="tiles">${media("photo").map((m) => tile(t, m)).join("")}</div>
-</div></section>
-
-<section class="white"><div class="wrap">
-<h2>${esc(t.videosTitle)}</h2>
-<div class="tiles videos">${media("video").map((m) => tile(t, m)).join("")}</div>
+  // Only the kinds there is something of. With nothing at all, one line and an invitation to visit.
+  const kinds = [["photo", t.photosTitle, "tiles"], ["video", t.videosTitle, "tiles videos"]].filter(([type]) => media(type).length);
+  const sections = kinds.map(([type, title, cls], i) => `<section${i ? ' class="white"' : ""}><div class="wrap">
+<h2>${esc(title)}</h2>
+<div class="${cls}">${media(type).map((m) => tile(t, m)).join("")}</div>
+</div></section>`).join("\n\n");
+  const soon = `<section><div class="wrap narrow">
+<div class="card"><h2>${esc(t.gallerySoon)}</h2><p>${esc(t.galleryVisit)}</p><p class="actions"><a class="btn neel" href="${url(t.lang, "contact")}">${esc(t.galleryVisitLink)}</a></p></div>
 </div></section>`;
+  const body = `${smallCover(t, t.galleryTitle, t.galleryIntro)}
+${sections || soon}`;
   return layout(t, "gallery", { title: t.galleryPageTitle, description: t.galleryDesc, body });
 }
 
@@ -329,13 +333,26 @@ function donate(t) {
         [L.ifsc, BANK.ifsc, "figure"],
         [L.bank, hi ? BANK.bankHi : BANK.bankEn],
         [L.branch, hi ? BANK.branchHi : BANK.branchEn],
-      ], BANK.confirmed ? "" : todo(t))}
-<p class="note">${esc(t.bankAfter)} ${mail(EMAIL)}</p>`
+      ], BANK.confirmed ? "" : todo(t))}`
     : `<div class="card"><h3>${esc(t.bankTitle)}</h3><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div>`;
+  const showUpi = UPI.id && UPI.qr && (UPI.confirmed || PREVIEW);
+  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(BANK.accountNameEn)}&cu=INR`;
+  const upi = showUpi
+    ? `<div class="card upi"><div><h3>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h3><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><img src="${esc(UPI.qr)}" width="200" height="200" alt="${esc(t.upiQrAlt)}"></div>`
+    : PREVIEW ? `<div class="card"><h3>${esc(t.upiTitle)}${todo(t)}</h3><p>${esc(t.upiMissing)}</p></div>` : "";
+  // Quick ways to ask, once the gaushala has confirmed them. Only a wa.me link opens a chat.
+  const wa = OFFICIAL_LINKS.find((l) => l.key === "whatsapp" && l.url.startsWith("https://wa.me/") && (l.confirmed || PREVIEW));
+  const ask = [
+    wa && `<a class="btn line" href="${esc(wa.url)}" rel="noopener">${esc(t.askWhatsapp)}</a>`,
+    PHONE.value && (PHONE.confirmed || PREVIEW) && `<a class="btn line" href="tel:${esc(PHONE.value.replace(/[^+\d]/g, ""))}">${esc(t.askCall)}</a>`,
+  ].filter(Boolean).join("");
   const body = `${smallCover(t, t.donateTitle, t.donateIntro)}
 <section><div class="wrap narrow stack">
-<div class="card"><h3>${esc(t.officeTitle)}</h3><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address></div>
+<div class="card"><h3>${esc(t.officeTitle)}</h3><p>${esc(t.officeText)}</p><address>${t.address.map(esc).join("<br>")}</address><p class="actions"><a class="btn neel" href="${esc(MAP.directions)}" rel="noopener">${esc(t.reachDirections)}</a></p></div>
+${upi}
 <div>${bank}</div>
+${showBank || showUpi ? `<p class="note">${esc(t.bankAfter)} ${mail(EMAIL)}</p>` : ""}
+${ask ? `<p class="actions">${ask}</p>` : ""}
 <p class="note">${esc(t.privacyNote)} <a href="${PATHS.privacy}">${esc(t.privacyLink)}</a>${hi ? " " : ""}${esc(t.privacyNoteEnd)}</p>
 </div></section>`;
   return layout(t, "donate", { title: t.donatePageTitle, description: t.donateDesc, body });
@@ -443,8 +460,9 @@ console.log(`${PREVIEW ? "Preview" : "Live"} build: ${pages.length + 1} pages in
 if (!PREVIEW) {
   if (!BANK.confirmed) console.log("  Left out: bank details (not confirmed)");
   if (!PHONE.confirmed || !PHONE.value) console.log("  Left out: mobile number (not given or not confirmed)");
-  if (EMPTY.events) console.log("  Events: none confirmed, so the pages say the date is to be announced");
-  if (EMPTY.gallery) console.log("  Gallery: no confirmed photos or videos, so the pages show empty frames");
+  if (!UPI.confirmed || !UPI.id || !UPI.qr) console.log("  Left out: UPI (not given or not confirmed)");
+  if (EMPTY.events) console.log("  Events: none confirmed, so the events page says the date is to be announced and the home page leaves events out");
+  if (EMPTY.gallery) console.log("  Gallery: no confirmed photos or videos, so the gallery page says they are coming and the home page leaves them out");
   const soon = OFFICIAL_LINKS.filter((l) => !l.url || !l.confirmed).map((l) => l.key);
-  if (soon.length) console.log(`  Footer icon without a link: ${soon.join(", ")} (link not given or not confirmed)`);
+  if (soon.length) console.log(`  Left out: footer icons for ${soon.join(", ")} (link not given or not confirmed)`);
 }
