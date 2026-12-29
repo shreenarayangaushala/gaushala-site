@@ -98,7 +98,7 @@ a:hover { color: var(--neel-900); }
 .top nav a::after { content: ""; position: absolute; inset: auto 0.35rem 0.35rem; height: 3px; border-radius: 3px; background: currentColor; transform: scaleX(0); transition: transform 0.2s; }
 .top nav a:hover::after, .top nav a[aria-current="page"]::after { transform: none; }
 .dusk .top nav a::after, .fair .top nav a::after, .quiet .top nav a::after { background: var(--haldi-400); }
-@media (max-width: 359px) { .top nav a { font-size: 0.84rem; padding-inline: 0.2rem; } .top nav { margin-inline: -0.2rem; } }
+@media (max-width: 359px) { .top nav a { min-width: 44px; font-size: 0.84rem; padding-inline: 0.2rem; } .top nav { margin-inline: -0.2rem; } }
 @media (min-width: 480px) and (max-width: 959px) { .top nav ul { justify-content: flex-start; gap: 1.2rem; } }
 /* Hindi | English: the current language is filled in. On a phone only the other one is shown. */
 .langswitch { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; }
@@ -190,12 +190,13 @@ a:hover { color: var(--neel-900); }
   .hero .actions { margin-top: 1.3rem; }
   .herd { bottom: 4.6rem; left: calc(50% + 0.5rem); }
   .herd .cow { width: 17rem; } .herd .calf { left: 13.6rem; width: 9rem; bottom: -0.9rem; }
-  .birds { display: block; left: 40%; top: 17%; } .birds svg { width: 1.9rem; }
+  .birds { display: block; left: 66%; top: 13%; } .birds svg { width: 1.9rem; }
 }
 @media (min-width: 1100px) {
   .hero { --land: max(100%, 98rem); --sx: calc(50% + 16.4rem); --sy: calc(100% - 19rem); --r1: 7.2rem; --s: 2.7rem; padding: calc(var(--bar) + 1.5rem) 0 17.2rem; }
   .hero .tagline { max-width: none; }
   .herd { left: calc(50% + 5.5rem); }
+  .birds { left: 40%; top: 17%; }
   .herd .cow { width: 20.5rem; } .herd .calf { left: 17rem; width: 11rem; }
 }
 
@@ -296,21 +297,30 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 .near { flex: 0 1 15.5rem; }
 .near li { display: flex; justify-content: space-between; gap: 1.2rem; padding: 0.32rem 0; }
 .near li + li { border-top: 1px solid rgb(255 255 255 / 0.28); }
+@media (min-width: 1100px) { .pair .near { flex-basis: 18.5rem; } }
 .near b { font-weight: 500; }
 .near span { white-space: nowrap; }
-@media (max-width: 519px) { .panel { flex-wrap: wrap; } .pair .qr { display: none; } .near { flex: 1 0 100%; } }
+@media (max-width: 519px) { .panel { flex-wrap: wrap; } .near { flex: 1 0 100%; } }
 
 /* Donate: UPI first and largest, the bank account beside it, everything else quieter below. */
 .pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .pay .panel.upi { background: var(--haldi-400); color: var(--neel-900); }
 .upi h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); }
 .upiid { font-size: clamp(1.02rem, 5.1vw, 1.45rem); font-weight: 700; line-height: 1.4; white-space: nowrap; }
-.upi .actions .btn { width: 100%; }
-.scan { flex: none !important; }
 .scan .phone { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.panel.upi { display: grid; grid-template: "say" "id" "open" "scan" / minmax(0, 1fr); gap: 0.9rem 1.8rem; }
+.upi .say { grid-area: say; } .upi .upiid { grid-area: id; } .upi .actions { grid-area: open; } .upi .scan { grid-area: scan; }
+.upi .upiid, .upi .actions { margin: 0; }
+.upi .upiid { padding: 0.45rem 0.5rem; border-radius: var(--radius-control); background: var(--haldi-50); text-align: center; }
+.upi .actions .btn { flex: 1 0 100%; }
 /* The button opens an app on this phone, so it is only for phones; so is the note on the QR code. */
-@media (min-width: 760px) { .actions.phone, .scan .phone { display: none; } }
-@media (max-width: 759px) { .pay .upi { flex-wrap: wrap; } .upi > div { flex: 1 0 100% !important; } .scan .qr { width: 11.5rem; } }
+@media (max-width: 759px) { .scan .qr { width: 11.5rem; margin-inline: auto; } .scan .phone { text-align: center; } .brief .scan { display: none; } .panel.upi.brief { grid-template: "say" "id" "open" / minmax(0, 1fr); } }
+@media (min-width: 760px) {
+  .upi .phone, .upi:not(.brief) .actions { display: none; }
+  .panel.upi { grid-template: "say scan" 1fr "id id" auto / minmax(0, 1fr) auto; }
+  .panel.upi.brief { grid-template: "say scan" auto "open scan" 1fr "id id" auto / minmax(0, 1fr) auto; }
+  .upi .say { align-self: center; } .brief .actions { align-self: start; } .upi .actions .btn { flex: none; }
+}
 .pay .ledger { display: flex; flex-direction: column; }
 .pay .ledger dl { flex: 1; display: grid; align-content: space-evenly; }
 .pay .ledger .foot { padding: 0.6rem 1.2rem; background: var(--neel-50); border-top: 1px solid var(--neel-100); font-size: 0.9rem; line-height: 1.5; color: var(--kagaz-700); }
@@ -334,7 +344,7 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 .ledger dd { font-weight: 500; font-variant-numeric: tabular-nums; }
 .ledger dd.figure { font-size: clamp(1.25rem, 2.2vw, 1.5rem); line-height: 1.4; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; color: var(--neel-900); }
 @media (max-width: 479px) { .ledger dl > div { grid-template-columns: 5.4rem 1fr; gap: 0.2rem 0.7rem; padding-inline: 1rem; } .ledger dd.figure { letter-spacing: 0; } }
-@media (max-width: 479px) { #registration dl > div { grid-template-columns: 4.7rem 1fr; } #registration dd { font-size: 0.95rem; } }
+@media (max-width: 479px) { #registration dl > div { grid-template-columns: 5.7rem 1fr; } #registration dd { font-size: 0.95rem; } }
 /* The narrowest phones: label above value, so that an account number is never cut. */
 @media (max-width: 359px) { .ledger dl > div, #registration dl > div { grid-template-columns: 1fr; gap: 0; } }
 /* Laid flat: the title and every fact in one row. Green where it is about the way here. */
@@ -454,8 +464,10 @@ section.sand .frame.empty { background-color: #fff; }
 .donatebar { display: none; }
 @media (max-width: 759px) {
   html { scroll-padding-bottom: 5.5rem; }
-  .donatebar { display: block; position: sticky; bottom: 0; z-index: 4; padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--sand); border-top: 1px solid var(--line); }
-  .donatebar .btn { display: flex; }
+  .donatebar { display: flex; gap: 0.5rem; position: sticky; bottom: 0; z-index: 4; padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--sand); border-top: 1px solid var(--line); }
+  .donatebar .haldi { flex: 1; }
+  .donatebar .line { flex: none; width: 3.4rem; padding: 0; }
+  .donatebar svg { width: 1.6rem; height: 1.6rem; }
   /* The home cover has its own donate button: there the bar comes in once that has scrolled away. */
   @supports (animation-timeline: scroll()) {
     .donatebar.late { animation: bar-in linear both; animation-timeline: scroll(root); animation-range: 20rem 26rem; }

@@ -80,10 +80,10 @@ function jsonLd(t) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site] }).replace(/</g, "\\u003c");
 }
 
-/** Phones only: a donate button that stays at the bottom of the screen and comes to rest above the footer. */
+/** Phones only: donate, call and WhatsApp stay at the bottom of the screen and come to rest above the footer. */
 function donateBar(t, key) {
   if (!["home", "events", "gallery", "contact"].includes(key)) return "";
-  return `<div class="donatebar${key === "home" ? " late" : ""}"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a></div>\n`;
+  return `<div class="donatebar${key === "home" ? " late" : ""}"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a>${telUrl ? `<a class="btn line" href="${esc(telUrl)}" aria-label="${esc(t.askCall)}">${drawn("call")}</a>` : ""}${waUrl ? `<a class="btn line" href="${esc(waUrl)}" rel="noopener" aria-label="${esc(t.askWhatsapp)}">${waMark()}</a>` : ""}</div>\n`;
 }
 
 /** The time of day on each page: its sky, and the colour of the browser bar to go with it. */
@@ -128,7 +128,7 @@ ${PREVIEW || key === "404" || EMPTY[key] ? '<meta name="robots" content="noindex
 <a class="skip" href="#main">${esc(t.skip)}</a>
 ${PREVIEW ? '<div class="previewbar">Preview · जांच के लिए · not the live site</div>' : ""}
 <header class="top"><div class="wrap">
-<a class="brand" href="${t.home}">${esc(key === "home" ? t.orgShort : t.org)}</a>
+<a class="brand" href="${t.home}">${esc(t.orgShort)}</a>
 <nav aria-label="${t.lang === "hi" ? "मुख्य" : "Main"}"><ul>${nav}</ul></nav>
 ${langSwitch(t, key)}
 </div></header>
@@ -181,6 +181,20 @@ const DRAWN = {
   way: "M16 29c6-8 9-12 9-16a9 9 0 0 0-18 0c0 4 3 8 9 16zM16 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
 };
 const drawn = (k) => `<svg class="drawn" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="${DRAWN[k]}"/></svg>`;
+
+const waMark = () => `<svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.whatsapp}"/></svg>`;
+
+/**
+ * Giving by UPI, on the home page and on Donate. The UPI id has a row of its own under the QR code, never
+ * beside it, so that no part of it can be covered. On a phone the button opens a UPI app.
+ */
+function upiPanel(t, { level, title, text, more = "", size }) {
+  const link = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
+  return `<div class="panel haldi upi${more ? " brief" : ""}"><div class="say"><h${level}>${esc(title)}${UPI.confirmed ? "" : todo(t)}</h${level}><p>${esc(text)}</p></div>
+<p class="upiid">${esc(UPI.id)}</p>
+<p class="actions"><a class="btn neel phone" href="${esc(link)}">${esc(t.upiOpen)}</a>${more}</p>
+<div class="scan"><p class="phone">${esc(t.upiQrNote)}</p><img class="qr" src="${esc(UPI.qr)}" width="${size}" height="${size}" alt="${esc(t.upiQrAlt)}"></div></div>`;
+}
 
 /** Short facts side by side on a wide screen, label beside value on a phone. "a · b" is two facts in one cell. */
 function strip(title, rows) {
@@ -289,9 +303,8 @@ function socialIcons(t) {
 const BIRD = '<svg viewBox="0 0 40 20" width="40" height="20"><path d="M20 12C15 3 8 2 1 5C8 5 13 9 18 15C19 17 21 17 22 15C27 9 32 5 39 5C32 2 25 3 20 12Z"/></svg>';
 
 function home(t) {
-  const mark = `<svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.whatsapp}"/></svg>`;
   const quick = [
-    waUrl && [mark, waUrl, t.linkNames.whatsapp, t.quickAsk, "visit"],
+    waUrl && [waMark(), waUrl, t.linkNames.whatsapp, t.quickAsk, "visit"],
     [drawn("way"), MAP.directions, t.quickWay, t.quickWayFrom, "visit"],
     [drawn("accounts"), "#registration", t.quickReg, REGISTRATION.number, "record"],
   ].filter(Boolean);
@@ -323,7 +336,11 @@ ${work(t)}
 
 <section class="sand"><div class="wrap">
 <h2>${esc(t.helpTitle)}</h2>
-<div class="pair">${t.help.map(([h, p, k, more]) => `<div class="panel ${k === "donate" ? "haldi" : "green"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions"><a class="btn ${k === "donate" ? "neel" : "light"}" href="${url(t.lang, k)}">${esc(more)}</a></p></div>${k === "donate" && showUpi ? `<img class="qr" src="${esc(UPI.qr)}" width="150" height="150" alt="${esc(t.upiQrAlt)}" loading="lazy">` : ""}${k === "contact" ? near(t, 3) : ""}</div>`).join("")}</div>
+<div class="pair">${t.help.map(([h, p, k, more]) => {
+    const link = (cls) => `<a class="btn ${cls}" href="${url(t.lang, k)}">${esc(more)}</a>`;
+    if (k === "donate" && showUpi) return upiPanel(t, { level: 3, title: h, text: p, more: link("line"), size: 170 });
+    return `<div class="panel ${k === "donate" ? "haldi" : "green"}"><div><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="actions">${link(k === "donate" ? "neel" : "light")}</p></div>${k === "contact" ? near(t, 5) : ""}</div>`;
+  }).join("")}</div>
 </div></section>${upcoming.length ? `
 
 <section id="events"><div class="wrap">
@@ -394,9 +411,8 @@ function donate(t) {
         [L.branch, hi ? BANK.branchHi : BANK.branchEn],
       ], BANK.confirmed ? "" : todo(t), `<p class="foot">${esc(t.quickReg)} · ${esc(t.footReg)} <b>${esc(REGISTRATION.number)}</b></p>`)
     : `<div class="panel records"><div><h2>${esc(t.bankTitle)}</h2><p>${esc(t.bankAsk)} ${mail(EMAIL)}</p></div></div>`;
-  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
   const upi = showUpi
-    ? `<div class="panel haldi upi"><div><h2>${esc(t.upiTitle)}${UPI.confirmed ? "" : todo(t)}</h2><p>${esc(t.upiText)}</p><p class="upiid">${esc(UPI.id)}</p><p class="actions phone"><a class="btn neel" href="${esc(upiLink)}">${esc(t.upiOpen)}</a></p></div><div class="scan"><p class="phone">${esc(t.upiQrNote)}</p><img class="qr" src="${esc(UPI.qr)}" width="250" height="250" alt="${esc(t.upiQrAlt)}"></div></div>`
+    ? upiPanel(t, { level: 2, title: t.upiTitle, text: t.upiText, size: 250 })
     : PREVIEW ? `<div class="panel haldi"><div><h2>${esc(t.upiTitle)}${todo(t)}</h2><p>${esc(t.upiMissing)}</p></div></div>` : "";
   const ask = askButtons(t);
   const receipt = showBank || showUpi ? `<div class="records">${drawn("accounts")}<div><h2>${esc(t.receiptTitle)}</h2><p>${esc(t.bankAfter)} ${mail(EMAIL)}</p>${ask ? `<p class="actions">${ask}</p>` : ""}</div></div>` : "";

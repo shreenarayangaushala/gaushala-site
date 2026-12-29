@@ -81,3 +81,16 @@ test("the home picture is described in both languages, and the account number an
   const css = page("styles.css");
   for (const rule of [/\.upiid \{[^}]*white-space: nowrap/, /\.ledger dd\.figure \{[^}]*white-space: nowrap/]) assert.match(css, rule);
 });
+
+test("the UPI id has a row of its own on Home and Donate, so the QR code cannot cover it", () => {
+  for (const p of ["index.html", "donate/index.html", "en/index.html", "en/donate/index.html"]) {
+    assert.match(page(p), /<\/div>\n<p class="upiid">[^<]+<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
+  }
+  const css = page("styles.css");
+  assert.ok(css.includes('"say scan" 1fr "id id" auto') && css.includes('"open scan" 1fr "id id" auto'));
+});
+
+test("on phones the bar at the bottom has donate, call and WhatsApp", () => {
+  const bar = page("contact/index.html").match(/<div class="donatebar">.*/)[0];
+  for (const href of ["/donate/", "tel:", "https://wa.me/"]) assert.ok(bar.includes(`href="${href}`), href);
+});

@@ -34,16 +34,20 @@ There is nothing to install. The live build prints what it left out and why.
 
 ## Design
 
-The idea is "Bahi-khata", the traditional ledger book, shared with the management app.
+One landscape of the Thar runs through the site. Every page opens on a drawn scene at its own time of day
+(home: evening, Donate: dawn, Gallery: day, Contact: afternoon, Events: night) and the footer is the same
+land at night. Below the scene the information stays compact and calm.
 
-- Use the tokens in `:root` of `src/styles.css`: neel (indigo), haldi (turmeric accent), charagah
-  (pasture), kagaz (paper). Do not add new colours, fonts or radii without asking.
+- Use the tokens in `:root` of `src/styles.css`: neel (indigo), haldi (turmeric), charagah (pasture), kagaz
+  (paper), and the sand and dusk colours mixed from them. Do not add new colours, fonts or radii without asking.
+- In the information, each colour has one job: haldi for giving, green for visiting, indigo for records.
 - Tiro Devanagari Hindi for headings (weight 400 only), IBM Plex Sans Devanagari for text.
-- Reuse the existing parts: `.bootee` cover, `.panel` (haldi, plain, green) in a `.pair`, `.ledger` table and
-  its flat form `.strip`, `.patch`, `.event`, `.tile`, `.btn`.
-- Keep it compact and full: on a desktop, facts sit side by side in coloured panels. No lone white boxes or
-  narrow centred columns, and no page that is mostly empty.
-- `static/art/*.svg` are drawings in the block-print style. They are decoration, never shown as photos.
+- Reuse the existing parts: `.scene` with `.hero` or `.cover`, `.quick`, `.work`, `.panel` in a `.pair`, `upiPanel()`,
+  `.ledger` table and its flat form `.strip`, `.notyet`, `.event`, `.tile`, `.btn`.
+- The UPI id and the account number must always be readable in full: never beside something that can cover them.
+- Keep it compact and full: on a desktop, facts sit side by side. No page that is mostly empty.
+- `static/art/*.svg` are drawings. They are decoration, never shown as photos. Movement is CSS only, gentle, and
+  stops under `prefers-reduced-motion`.
 - Haldi on white is only 2.2:1. Use it for decoration there, never for text or as the only focus mark.
 - Devanagari needs more line height than Latin. Check both languages after any type change.
 
