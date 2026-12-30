@@ -1,10 +1,11 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { MEDIA } from "../content/gallery.mjs";
 import { BANK, T, UPI } from "../content/site.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -13,19 +14,21 @@ const made = [];
 after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 /** Builds the site into a throwaway folder and returns a reader for its pages. */
-function build({ preview = false, fixtures = false, site = "", date = "2027-03-01" } = {}) {
+function build({ preview = false, fixtures = false, samples = false, site = "", date = "2027-03-01" } = {}) {
   const out = mkdtempSync(join(tmpdir(), "gaushala-site-"));
   made.push(out);
   const env = { ...process.env, SITE_OUT: out, BUILD_DATE: date };
   if (fixtures) Object.assign(env, { EVENTS_FILE: join(HERE, "fixtures/events.mjs"), GALLERY_FILE: join(HERE, "fixtures/gallery.mjs"), SITE_FILE: join(HERE, "fixtures/site.mjs") });
+  if (samples) Object.assign(env, { EVENTS_FILE: join(HERE, "fixtures/events-samples.mjs"), GALLERY_FILE: join(HERE, "fixtures/gallery-samples.mjs") });
   if (site) env.SITE_FILE = join(HERE, "fixtures", site);
   execFileSync("node", ["build.mjs", ...(preview ? ["--preview"] : [])], { cwd: ROOT, env });
   return (p) => readFileSync(join(out, p), "utf8");
 }
 const between = (html, from, to) => html.slice(html.indexOf(from), to ? html.indexOf(to, html.indexOf(from)) : undefined);
 
-const live = build();
-const preview = build({ preview: true, date: "2027-01-01" });
+const real = build();
+const live = build({ samples: true });
+const preview = build({ preview: true, samples: true, date: "2027-01-01" });
 const full = build({ fixtures: true });
 const bare = build({ site: "site-unconfirmed.mjs" });
 
@@ -130,4 +133,16 @@ test("the gallery shows confirmed photos and videos", () => {
   assert.ok(full("gallery/index.html").includes("यूट्यूब वीडियो"));
   const home = between(full("en/index.html"), 'id="gallery"', "</section>");
   assert.ok(home.includes("p4.jpg") && !home.includes("p5.jpg") && !home.includes("v1.jpg"));
+});
+
+test("every real photo and video has its files, its size and a caption in both languages", () => {
+  for (const m of MEDIA) {
+    assert.ok(m.caption.hi && m.caption.en && m.width && m.height, m.src);
+    for (const f of [m.src, m.poster].filter(Boolean)) {
+      const size = statSync(join(ROOT, "static", f)).size;
+      assert.ok(size < (f.endsWith(".mp4") ? 60e6 : 420e3), `${f} is too big: ${size}`);
+    }
+  }
+  for (const p of ["gallery/index.html", "en/gallery/index.html"]) for (const m of MEDIA.filter((x) => x.confirmed)) assert.ok(real(p).includes(`src="${m.src}"`), m.src);
+  assert.ok(between(real("index.html"), 'id="gallery"', "</section>").includes(MEDIA.find((m) => m.home).src));
 });

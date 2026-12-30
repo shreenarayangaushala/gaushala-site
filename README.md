@@ -36,7 +36,8 @@ the file are shown only in the preview.
 
 Put photo files in `static/media/` and list them in `content/gallery.mjs` with a caption in both
 languages. A video is either a YouTube video (give its id and a still picture) or a short file in
-`static/media/`. The first four photos are also shown on the home page. Keep each photo under about
+`static/media/`. The first few photos are also
+shown on the home page, beside the video marked `home: true`. Keep each photo under about
 400 KB; use only pictures the gaushala took or may show.
 
 While there are no confirmed photos or videos, the Gallery page says they are coming and the home
