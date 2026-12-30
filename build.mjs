@@ -317,7 +317,7 @@ function socialIcons(t) {
 const BIRD = '<svg viewBox="0 0 40 20" width="40" height="20"><path d="M20 12C15 3 8 2 1 5C8 5 13 9 18 15C19 17 21 17 22 15C27 9 32 5 39 5C32 2 25 3 20 12Z"/></svg>';
 
 /** The pictures that pass behind the drawn sand on the home page, one for each part of the day. */
-const HOURS = [["dawn", 1080, 1053], ["day", 1080, 1190], ["afternoon", 1080, 1190], ["dusk", 1080, 1190]];
+const HOURS = [["dawn", 1080, 1053], ["day", 1080, 1190], ["afternoon", 1080, 949], ["dusk", 1080, 1101]];
 const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 

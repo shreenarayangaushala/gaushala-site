@@ -160,8 +160,7 @@ a:hover { color: var(--neel-900); }
 /* The picture rises out of the drawn sky: its top edge fades. */
 .hour img { position: absolute; left: 0; bottom: 2.4rem; width: 100%; height: 20.4rem; object-fit: cover; object-position: 50% var(--y, 50%); --edges: linear-gradient(transparent, #000 32%); -webkit-mask-image: var(--edges); mask-image: var(--edges); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .hour.dawn img { left: 14%; width: 112%; --edges: linear-gradient(transparent, #000 32%), linear-gradient(90deg, transparent, #000 24%); }
-.hour.dusk img { filter: brightness(1.35) saturate(1.25); }
-.hour.dawn { --y: 40%; } .hour.day { --y: 0%; } .hour.afternoon { --y: 46%; } .hour.dusk { --y: 12%; }
+.hour.dawn { --y: 40%; } .hour.day { --y: 0%; } .hour.afternoon { --y: 80%; } .hour.dusk { --y: 24%; }
 /* Each hour comes in over the one before; the last one leaves and the first is there again. */
 .hour + .hour { opacity: 0; animation: hour var(--turn) linear infinite; }
 .hour.afternoon { animation-delay: calc(var(--turn) / 4); }
@@ -395,7 +394,9 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
   .gives .hour::after { background: linear-gradient(90deg, var(--tone) calc(50% - 11rem), transparent calc(50% + 2rem)); }
   .gives .hour.day img { left: calc(50% - 29.5rem); width: 60rem; }
   .gives .hour.dawn img { left: calc(50% - 17.5rem); width: 52rem; --y: 52%; }
-  .gives .hour.dusk img { --y: 20%; }
+  .gives .hour.dusk img { --y: 22%; }
+  /* The herd stands between the words and the UPI box. */
+  .gives .hour.afternoon img { left: calc(50% - 44rem); width: calc(50% + 44rem); --y: 96%; }
   :lang(en) .gives .hero { padding-bottom: 21.2rem; }
   .gives .onsand { padding-right: calc(var(--gutter) + 22rem); }
   .gives .birds { left: 34%; top: 11%; }
