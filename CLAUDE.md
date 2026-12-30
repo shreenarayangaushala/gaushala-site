@@ -55,6 +55,16 @@ land at night. Below the scene the information stays compact and calm.
 - Haldi on white is only 2.2:1. Use it for decoration there, never for text or as the only focus mark.
 - Devanagari needs more line height than Latin. Check both languages after any type change.
 
+## Before settling on a design
+
+The owner asked for this (December 2026): never go with the first idea. For every visible change, think of two or three
+real solutions, and render the ones that are close, on a phone and on a desktop. Choose the one that is the most
+professional, the easiest to use and the best looking, in that order when they disagree. Then tell the owner in a line or
+two which ones there were and why this one won.
+
+Example: a photo opened large. A blank dark page with the X in the corner of the screen felt empty and far away; the photo
+on a paper card, with the X on its own corner and the page still visible behind, won over a bare photo and a white card.
+
 ## Design decisions, and why (December 2026)
 
 The owner rejected two plainer versions ("white and empty on the desktop", "boxes are not arranged") and then
