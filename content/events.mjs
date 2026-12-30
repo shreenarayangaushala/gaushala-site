@@ -12,10 +12,10 @@
  * "past events" the day after it ends (the site is rebuilt every night).
  */
 export const EVENTS = [
-  // Name and date as written in the gaushala's own film. Time and place are still to be given.
+  // Name from the gaushala's own film; date confirmed 2026-12-30. Add time and place once given.
   {
     date: "2027-01-07",
     title: { hi: "एक शाम गौ माता के नाम", en: "An evening for Gau Mata" },
-    confirmed: false,
+    confirmed: true,
   },
 ];
