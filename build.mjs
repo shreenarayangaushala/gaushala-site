@@ -276,13 +276,15 @@ ${e.text ? `<p class="text">${esc(e.text[L])}</p>` : ""}
 /** One photo or video. Without a file it is an empty frame that says what is coming. */
 function tile(t, m) {
   const L = t.lang, video = m.type === "video", cap = m.caption ? m.caption[L] : "";
-  const img = (src, alt) => `<img src="${esc(src)}"${m.width && src === m.src ? ` width="${m.width}" height="${m.height}"` : ""} alt="${esc(alt)}" loading="lazy" decoding="async">`;
+  const img = (src, alt) => `<img src="${esc(src)}"${m.width && src === m.src ? ` width="${m.width}" height="${m.height}"` : ""} alt="${esc(alt)}"${m.focus && src === m.src ? ` style="object-position: ${esc(m.focus)}"` : ""} loading="lazy" decoding="async">`;
   let frame;
   if (video && m.src) frame = `<video class="frame" controls preload="none"${m.poster ? ` poster="${esc(m.poster)}"` : ""} src="${esc(m.src)}"></video>`;
   else if (video && m.youtube) frame = `<a class="frame play" href="https://www.youtube.com/watch?v=${esc(m.youtube)}" rel="noopener" aria-label="${esc(`${t.watchVideo}: ${cap}`)}">${m.poster ? img(m.poster, "") : ""}</a>`;
   else if (!video && m.src) frame = `<a class="frame" href="${esc(m.src)}">${img(m.src, cap)}</a>`;
   else frame = `<div class="frame empty${video ? " play" : ""}"><span>${esc(video ? t.videoSoon : t.photoSoon)}</span></div>`;
-  return `<figure class="tile${video ? " video" : ""}">${frame}${cap ? `<figcaption>${esc(cap)}${m.confirmed ? "" : todo(t)}</figcaption>` : ""}</figure>`;
+  // The shape of the picture, so that tall and wide ones can stand in one row at the same height.
+  const shape = m.width && m.height ? m.width / m.height : video ? 16 / 9 : 4 / 3;
+  return `<figure class="tile${video ? " video" : ""}${shape < 1 ? " tall" : ""}" style="--shape: ${+shape.toFixed(4)}">${frame}${cap ? `<figcaption>${esc(cap)}${m.confirmed ? "" : todo(t)}</figcaption>` : ""}</figure>`;
 }
 
 /** Brand marks from Simple Icons (CC0); the envelope is our own. All drawn on a 24 by 24 grid. */
@@ -320,6 +322,7 @@ function home(t) {
     [drawn("way"), MAP.directions, t.quickWay, t.quickWayFrom, "visit"],
     [drawn("accounts"), "#registration", t.quickReg, REGISTRATION.number, "record"],
   ].filter(Boolean);
+  const film = media("video").find((m) => m.home);
   const give = showUpi ? upiPanel(t, { level: 2, title: t.upiHome, text: t.donateIntro, more: `<a class="btn line" href="${url(t.lang, "donate")}">${esc(t.otherWays)}</a>`, size: 210 }) : "";
   const body = `<div class="opening${give ? " gives" : ""}"><div class="scene hero">
 <div class="sky"></div><div class="glow"></div>
@@ -365,7 +368,7 @@ ${work(t)}
 
 <section${upcoming.length ? ' class="sand"' : ""} id="gallery"><div class="wrap">
 <h2>${esc(t.galleryTitle)}</h2>
-<div class="tiles">${media("photo").slice(0, 4).map((m) => tile(t, m)).join("")}</div>
+${film ? `<div class="withfilm"><div class="tiles videos">${tile(t, film)}</div><div class="tiles">${media("photo").slice(0, 5).map((m) => tile(t, m)).join("")}</div></div>` : `<div class="tiles short">${media("photo").slice(0, 4).map((m) => tile(t, m)).join("")}</div>`}
 <p class="seeall"><a href="${url(t.lang, "gallery")}">${esc(t.galleryAll)}</a></p>
 </div></section>` : ""}`;
   return layout(t, "home", { title: t.homeTitle, description: t.homeDesc, body });

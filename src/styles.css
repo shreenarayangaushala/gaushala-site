@@ -453,11 +453,27 @@ section.sand .event { background: #fff; }
 .seeall a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Photos and videos ---------- */
-.tiles { margin-top: 0.9rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
-.tiles.videos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+/* Every picture keeps its own shape (--shape is width / height). On a wide screen the pictures of a row share one
+   height and fill the row; on a phone tall ones stand two by two and a wide one takes the whole row. */
+.tiles { --row: 21rem; margin-top: 0.9rem; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 1rem 0.8rem; }
+.tile { min-width: 0; }
+.tile:not(.tall), .withfilm .videos .tile { grid-column: 1 / -1; }
+@media (min-width: 760px) {
+  .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+  .tiles.short { --row: 17rem; }
+  .tiles.videos { --row: 22rem; }
+  .tile { flex: calc(var(--shape) * 100) 1 calc(var(--shape) * var(--row)); max-width: calc(var(--shape) * 27rem); }
+}
+/* Home: the film stands beside the photos. */
+.withfilm { display: grid; gap: 0 1rem; }
+@media (min-width: 1000px) {
+  .withfilm { grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); }
+  .withfilm .tiles { --row: 17rem; align-content: start; }
+  .withfilm .tile { max-width: none; }
+}
 .tile { margin: 0; }
-.frame { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--sand-2); }
-.tile.video .frame { aspect-ratio: 16 / 9; }
+.frame { position: relative; display: block; width: 100%; aspect-ratio: var(--shape, 1.3333); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--sand-2); }
+@media (max-width: 759px) { .tile.tall:not(.video) .frame { aspect-ratio: 3 / 4; } }
 a.frame:hover { border-color: var(--neel-300); box-shadow: 0 2px 10px rgb(30 42 94 / 0.07); }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 video.frame { background: var(--neel-900); object-fit: contain; }
