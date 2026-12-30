@@ -102,6 +102,10 @@ test("a photo opens large over the page, with a close button, and as a link in o
   }
 });
 
+test("the QR code is not hidden on any screen", () => {
+  assert.doesNotMatch(page("styles.css"), /(\.scan|\.qr)\s*(,[^{]*)?\{[^}]*display: none/);
+});
+
 test("the UPI id can be copied, and the script is only on the pages that show it", { skip: !UPI.confirmed }, () => {
   for (const p of ["index.html", "en/index.html", "donate/index.html", "en/donate/index.html"]) {
     const html = page(p), t = T[p.startsWith("en/") ? "en" : "hi"];
