@@ -53,13 +53,12 @@ export const OFFICIAL_LINKS = [
 
 /**
  * Bank and account number given by the gaushala on 29-12-2026; the IFSC is that of the Dhorimanna branch.
- * The account name is left out until it is read from the passbook: the 2026 draft site said "Gaushala Seva
- * Sansthan", the registration says "Gaushala Sansthan". Fill in both languages and it is shown.
+ * The account name is the one on the bank's own QR sheet; the owner agreed to it on 30-12-2026.
  */
 export const BANK = {
   confirmed: true,
-  accountNameHi: "",
-  accountNameEn: "",
+  accountNameHi: "श्री नारायण गौशाला संस्थान रडू चैनपुरा",
+  accountNameEn: "Shree Narayan Gaushala Sansthan Radu Chainpura",
   accountNumber: "48550100017121",
   ifsc: "BARB0DHORIM",
   bankHi: "बैंक ऑफ बड़ौदा",
@@ -73,8 +72,15 @@ export const BANK = {
  * `static/media/` and give its address in `qr`. Both are needed. The QR picture holds the id: if the id
  * changes, the picture must be made again. After any change, check with a small test payment.
  * Given by the gaushala on 29-12-2026.
+ * `link` is what the bank's own QR code holds, and it is signed: keep every character. A payment with an unsigned
+ * code of our own was refused ("Invalid UPI ID", 30-12-2026). The QR picture holds exactly this link.
  */
-export const UPI = { id: "shree99835121@barodampay", qr: "/media/upi-qr.png", confirmed: true };
+export const UPI = {
+  id: "shree99835121@barodampay",
+  link: "upi://pay?pa=shree99835121@barodampay&pn=SHREE%20NARAYAN%20GAUSHALA%20SANSTHAN%20RADU%20CHAINPURA&mc=&tn=Verified%20Merchant&am=&cu=INR&url=&mode=02&orgid=159012&mid=&msid=&mtid=&sign=MEUCIQClOQJmFsBpxGh6/DD49/1FDnCer8dBKXf9FrOT1mvbmQIgdQTicDPBTWm2D1ula0Z760n7HldfvBS/Gm7mpOorc78=",
+  qr: "/media/upi-qr.png",
+  confirmed: true,
+};
 
 export const T = {
   hi: {

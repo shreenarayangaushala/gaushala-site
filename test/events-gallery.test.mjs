@@ -112,15 +112,18 @@ test("the donate page gives directions, and UPI, bank, WhatsApp and phone only o
     for (const html of [now, later]) assert.ok(html.includes("https://www.google.com/maps/dir/"));
     for (const x of [t.upiTitle, t.bankLabels.number, t.askWhatsapp, t.askCall]) assert.ok(!now.includes(x) && later.includes(x), x);
     assert.ok(now.includes(t.bankAsk) && !later.includes(t.bankAsk));
-    assert.ok(later.includes("upi://pay?pa=test%40upi&amp;pn=") && later.includes('src="/media/test-qr.png"'));
+    assert.ok(later.includes("upi://pay?pa=test@upi&amp;pn=") && later.includes('src="/media/test-qr.png"'));
     assert.equal(later.split(t.bankAfter).length - 1, 1);
   }
 });
 
 test("the live donate page carries the details in content/site.mjs, and the QR picture is there", () => {
   const html = live("en/donate/index.html");
-  for (const x of [UPI.id, BANK.accountNumber, BANK.ifsc]) assert.ok(html.includes(x), x);
+  for (const x of [BANK.accountNumber, BANK.ifsc]) assert.ok(html.includes(x), x);
+  assert.equal(html.includes(UPI.id), UPI.confirmed, "the UPI id shows only while it is confirmed");
   assert.ok(existsSync(join(ROOT, "static", UPI.qr)));
+  assert.ok(UPI.link.startsWith(`upi://pay?pa=${UPI.id}&`) && /&sign=[\w+/]+=*$/.test(UPI.link), "the bank's signed link");
+  if (UPI.confirmed) assert.ok(html.includes(`href="${UPI.link.replaceAll("&", "&amp;")}"`), "the button opens the signed link unchanged");
   assert.equal(html.includes(`<dt>${T.en.bankLabels.name}</dt>`), Boolean(BANK.accountNameHi && BANK.accountNameEn));
 });
 

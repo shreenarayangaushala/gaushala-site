@@ -322,6 +322,9 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 .panel.green h2, .panel.green h3 { color: #fff; }
 .pair .panel.haldi { background: var(--haldi-400); color: var(--neel-900); }
 .qr { display: block; flex: none; height: auto; padding: 0.25rem; border-radius: var(--radius-control); background: #fff; }
+/* The bank's signed code has 61 squares to a side (67 with its margin): whole pixels for each square keep it easy to scan. */
+.scan .qr { width: calc(67 * 3px + 0.5rem); }
+@media (min-width: 960px) { .scan .qr { width: calc(67 * 4px + 0.5rem); } .brief .scan .qr { width: calc(67 * 3px + 0.5rem); } }
 .near { flex: 0 1 15.5rem; }
 .near li { display: flex; justify-content: space-between; gap: 1.2rem; padding: 0.32rem 0; }
 .near li + li { border-top: 1px solid rgb(255 255 255 / 0.28); }
@@ -363,7 +366,7 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 .said:not(:empty) { position: absolute; left: 0; bottom: calc(100% + 0.25rem); padding: 0.1rem 0.7rem; border-radius: var(--radius-control); background: var(--charagah-700); color: #fff; font-size: 0.95rem; font-weight: 600; }
 @media (max-width: 759px) { .said:not(:empty) { left: auto; right: 0; } }
 /* The button opens an app on this phone, so it is only for phones; so is the note on the QR code. */
-@media (max-width: 759px) { .scan .qr { width: 11.5rem; margin-inline: auto; } .scan .phone { text-align: center; } .brief .scan { display: none; } .panel.upi.brief { grid-template: "say" "id" "open" / minmax(0, 1fr); } }
+@media (max-width: 759px) { .scan .qr { margin-inline: auto; } .scan .phone { text-align: center; } .brief .scan { display: none; } .panel.upi.brief { grid-template: "say" "id" "open" / minmax(0, 1fr); } }
 @media (min-width: 760px) {
   .upi .phone, .upi:not(.brief) .actions { display: none; }
   .panel.upi { grid-template: "say scan" 1fr "id id" auto / minmax(0, 1fr) auto; }
@@ -381,7 +384,6 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 @media (min-width: 760px) { .give { margin-top: -2.7rem; } .give .panel.upi { box-shadow: 0 8px 28px rgb(110 75 18 / 0.16); } .opening.gives + .wrap .quick { margin-top: 1rem; } }
 @media (min-width: 1100px) {
   .give .panel.upi { grid-template: "scan say id" 1fr "scan say open" 1fr / auto minmax(0, 1fr) auto; gap: 0.7rem 2rem; padding: 0.2rem 1rem; }
-  .give .qr { width: 9.6rem; }
   .give .say p { max-width: 26rem; font-size: 1.08rem; }
   .give .upiid { align-self: end; padding-inline: 1.2rem; font-size: 1.35rem; }
   .give .actions { align-self: start; } .give .actions .btn { flex: 1; }
