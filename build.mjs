@@ -345,7 +345,7 @@ function home(t) {
 <p class="tagline">${esc(t.tagline)}</p>
 <p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a>${telUrl ? `<a class="btn ghost" href="${esc(telUrl)}">${drawn("call")}<span><span class="vh">${esc(t.askCall)}: </span>${esc(PHONE.value)}</span></a>` : ""}</p>
 </div>
-<div class="wrap onsand"><label class="still"><input type="checkbox" aria-label="${esc(t.heroPauseLabel)}"><span class="go">${PAUSE}${esc(t.heroPause)}</span><span class="stop">${PLAY}${esc(t.heroPlay)}</span></label><p class="credit">${esc(t.heroCredit)}</p></div>
+<div class="wrap onsand"><label class="still"><input type="checkbox" aria-label="${esc(t.heroPauseLabel)}"><span class="go">${PAUSE}${esc(t.heroPause)}</span><span class="stop">${PLAY}${esc(t.heroPlay)}</span></label></div>
 </div>
 ${give && `<div class="wrap give">${give}</div>`}</div>
 <div class="wrap"><ul class="quick">${quick.map(([icon, href, name, text, job]) => `<li class="${job}"><a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${icon}<span><b>${esc(name)}</b><span>${esc(text).replaceAll("/", "/<wbr>")}</span></span></a></li>`).join("")}</ul></div>

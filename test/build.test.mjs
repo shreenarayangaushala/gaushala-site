@@ -130,7 +130,7 @@ test("the home page's changing pictures are there, light, silent to screen reade
     assert.equal(pictures.length, 4);
     assert.ok(pictures.reduce((sum, src) => sum + statSync(join(ROOT, "static", src)).size, 0) < 700000);
     assert.ok(page(p).includes(`<input type="checkbox" aria-label="${T[lang].heroPauseLabel}">`));
-    for (const words of ["heroPause", "heroPlay", "heroCredit"]) assert.ok(page(p).includes(T[lang][words]), words);
+    for (const words of ["heroPause", "heroPlay"]) assert.ok(page(p).includes(T[lang][words]), words);
   }
   assert.match(css, /:has\(\.still input:checked\)[^}]*animation-play-state: paused/);
 });

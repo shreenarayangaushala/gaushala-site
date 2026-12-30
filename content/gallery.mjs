@@ -18,7 +18,7 @@
  * Before adding a video, listen to it: no private talk, and no music the gaushala may not use.
  */
 export const MEDIA = [
-  { type: "photo", src: "/media/aerial.jpg", width: 1080, height: 810, caption: { hi: "ऊपर से गौशाला। चित्र: तेजल फोटोग्राफी", en: "The gaushala from above. Picture: Tejal Photography" }, confirmed: true },
+  { type: "photo", src: "/media/aerial.jpg", width: 1080, height: 810, caption: { hi: "ऊपर से गौशाला।", en: "The gaushala from above." }, confirmed: true },
   { type: "photo", src: "/media/cow-and-calf.jpg", width: 900, height: 1600, focus: "50% 78%", caption: { hi: "गाय और दूध पीता बछड़ा", en: "A cow and her calf" }, confirmed: true },
   { type: "photo", src: "/media/grey-cow.jpg", width: 1200, height: 1600, focus: "50% 80%", caption: { hi: "शेड के पास गोवंश", en: "By the shed" }, confirmed: true },
   { type: "photo", src: "/media/brown-calf.jpg", width: 900, height: 1600, focus: "50% 85%", caption: { hi: "माला पहने", en: "Wearing a bead garland" }, confirmed: true },
@@ -27,7 +27,7 @@ export const MEDIA = [
   { type: "photo", src: "/media/aarti-evening.jpg", width: 1600, height: 1200, caption: { hi: "शाम की आरती", en: "Aarti in the evening" }, confirmed: true },
   { type: "photo", src: "/media/honour.jpg", width: 900, height: 1600, focus: "50% 75%", caption: { hi: "गौशाला की ओर से सम्मान", en: "An honour from the gaushala" }, confirmed: true },
   { type: "photo", src: "/media/care-in-shed.jpg", width: 1200, height: 1600, focus: "50% 80%", caption: { hi: "शेड में गोवंश की देखभाल", en: "Looking after an animal in the shed" }, confirmed: true },
-  { type: "video", src: "/media/aerial-film.mp4", poster: "/media/aerial-film.jpg", width: 720, height: 1280, home: true, caption: { hi: "ऊपर से गौशाला की फिल्म। फिल्म: तेजल फोटोग्राफी", en: "The gaushala from the air. Film: Tejal Photography" }, confirmed: true },
+  { type: "video", src: "/media/aerial-film.mp4", poster: "/media/aerial-film.jpg", width: 720, height: 1280, home: true, caption: { hi: "ऊपर से गौशाला की फिल्म।", en: "The gaushala from the air." }, confirmed: true },
   { type: "video", src: "/media/tour.mp4", poster: "/media/tour.jpg", width: 478, height: 850, caption: { hi: "गौशाला की एक झलक", en: "A look around the gaushala" }, confirmed: true },
   { type: "video", src: "/media/aarti-video.mp4", poster: "/media/aarti-video.jpg", width: 848, height: 478, caption: { hi: "गोवंश की आरती", en: "Aarti of the cows" }, confirmed: true },
   { type: "video", src: "/media/calves.mp4", poster: "/media/calves.jpg", width: 464, height: 832, caption: { hi: "शेड में बछड़े", en: "Calves in the shed" }, confirmed: true },
