@@ -316,6 +316,11 @@ function socialIcons(t) {
 
 const BIRD = '<svg viewBox="0 0 40 20" width="40" height="20"><path d="M20 12C15 3 8 2 1 5C8 5 13 9 18 15C19 17 21 17 22 15C27 9 32 5 39 5C32 2 25 3 20 12Z"/></svg>';
 
+/** The pictures that pass behind the drawn sand on the home page, one for each part of the day. */
+const HOURS = [["dawn", 1240, 1208], ["day", 1080, 1190], ["afternoon", 1080, 1190], ["dusk", 1080, 1190]];
+const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+
 function home(t) {
   const quick = [
     waUrl && [waMark(), waUrl, t.linkNames.whatsapp, t.quickAsk, "visit"],
@@ -325,10 +330,10 @@ function home(t) {
   const film = media("video").find((m) => m.home);
   const give = showUpi ? upiPanel(t, { level: 2, title: t.upiHome, text: t.donateIntro, more: `<a class="btn line" href="${url(t.lang, "donate")}">${esc(t.otherWays)}</a>`, size: 210 }) : "";
   const body = `<div class="opening${give ? " gives" : ""}"><div class="scene hero">
-<div class="sky"></div><div class="glow"></div>
+<div class="hours">${HOURS.map(([hour, w, h], i) => `<div class="hour ${hour}"><img src="/media/hero-${hour}.webp" width="${w}" height="${h}" alt=""${i ? "" : ' fetchpriority="high"'}></div>`).join("")}</div>
 <div class="picture" role="img" aria-label="${esc(t.artAlt)}">
 <div class="birds">${BIRD.repeat(5)}</div>
-<img class="land" src="/art/home.svg" width="2400" height="640" alt="">
+<img class="land" src="/art/home-stage.svg" width="2400" height="640" alt="">
 <div class="herd">${drawing("cow")}${drawing("calf")}</div>
 </div>
 <div class="wrap">
@@ -338,6 +343,7 @@ function home(t) {
 <p class="tagline">${esc(t.tagline)}</p>
 <p class="actions"><a class="btn haldi" href="${url(t.lang, "donate")}">${esc(t.ctaDonate)}</a>${telUrl ? `<a class="btn ghost" href="${esc(telUrl)}">${drawn("call")}<span><span class="vh">${esc(t.askCall)}: </span>${esc(PHONE.value)}</span></a>` : ""}</p>
 </div>
+<div class="wrap onsand"><label class="still"><input type="checkbox" aria-label="${esc(t.heroPauseLabel)}"><span class="go">${PAUSE}${esc(t.heroPause)}</span><span class="stop">${PLAY}${esc(t.heroPlay)}</span></label><p class="credit">${esc(t.heroCredit)}</p></div>
 </div>
 ${give && `<div class="wrap give">${give}</div>`}</div>
 <div class="wrap"><ul class="quick">${quick.map(([icon, href, name, text, job]) => `<li class="${job}"><a href="${esc(href)}"${/^https:/.test(href) ? ' rel="noopener"' : ""}>${icon}<span><b>${esc(name)}</b><span>${esc(text).replaceAll("/", "/<wbr>")}</span></span></a></li>`).join("")}</ul></div>

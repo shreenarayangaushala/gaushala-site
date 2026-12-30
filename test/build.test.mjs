@@ -107,3 +107,15 @@ test("on phones the bar at the bottom has donate, call and WhatsApp", () => {
   const bar = page("contact/index.html").match(/<div class="donatebar">.*/)[0];
   for (const href of ["/donate/", "tel:", "https://wa.me/"]) assert.ok(bar.includes(`href="${href}`), href);
 });
+
+test("the home page's changing pictures are there, light, silent to screen readers, and can be stopped", () => {
+  const css = page("styles.css");
+  for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
+    const pictures = [...page(p).matchAll(/<img src="(\/media\/hero-[^"]+)" width="\d+" height="\d+" alt=""/g)].map((m) => m[1]);
+    assert.equal(pictures.length, 4);
+    assert.ok(pictures.reduce((sum, src) => sum + statSync(join(ROOT, "static", src)).size, 0) < 700000);
+    assert.ok(page(p).includes(`<input type="checkbox" aria-label="${T[lang].heroPauseLabel}">`));
+    for (const words of ["heroPause", "heroPlay", "heroCredit"]) assert.ok(page(p).includes(T[lang][words]), words);
+  }
+  assert.match(css, /:has\(\.still input:checked\)[^}]*animation-play-state: paused/);
+});

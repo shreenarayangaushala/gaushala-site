@@ -145,17 +145,49 @@ a:hover { color: var(--neel-900); }
 /* The near edge of the sand, in the colour of the page. */
 .scene::after { content: ""; position: absolute; z-index: -1; inset: auto 0 -1px; height: clamp(0.9rem, 2.2vw, 2rem); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 26C180 4 330 2 520 18S900 44 1200 10V40H0Z' fill='%23fef9ed'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 
-/* Home: godhuli, the hour when the cattle come home. */
-.hero { --land: 62rem; --at: 0.45; --sx: calc(50% + 2.2rem); --sy: calc(100% - 8.6rem); padding: calc(var(--bar) + 0.7rem) 0 14.1rem; }
-.hero .sky { background: radial-gradient(circle at var(--sx) var(--sy), var(--haldi-400) var(--r1), var(--dusk-1) calc(var(--r1) + 1px) calc(var(--r1) + var(--s)), var(--dusk-2) calc(var(--r1) + var(--s) + 1px) calc(var(--r1) + var(--s) * 2), var(--dusk-3) calc(var(--r1) + var(--s) * 2 + 1px) calc(var(--r1) + var(--s) * 3), var(--dusk-4) calc(var(--r1) + var(--s) * 3 + 1px) calc(var(--r1) + var(--s) * 4.1), var(--dusk-5) calc(var(--r1) + var(--s) * 4.1 + 1px) calc(var(--r1) + var(--s) * 5.3), var(--dusk-6) calc(var(--r1) + var(--s) * 5.3 + 1px) calc(var(--r1) + var(--s) * 6.7), var(--dusk-7) calc(var(--r1) + var(--s) * 6.7 + 1px) calc(var(--r1) + var(--s) * 8.3), var(--dusk-8) calc(var(--r1) + var(--s) * 8.3 + 1px) calc(var(--r1) + var(--s) * 10), var(--neel-800) calc(var(--r1) + var(--s) * 10 + 1px)); }
-.hero { --r1: 4rem; --s: 1.05rem; }
-.glow { position: absolute; z-index: -3; left: var(--sx); top: var(--sy); width: calc(var(--r1) * 2); aspect-ratio: 1; margin: calc(var(--r1) * -1); border-radius: 50%; background: var(--haldi-100); opacity: 0.35; animation: glow 9s ease-in-out infinite alternate; }
-@keyframes glow { from { transform: scale(0.72); opacity: 0.55; } to { transform: scale(1.12); opacity: 0.12; } }
+/* Home: a day passes. Real pictures of the gaushala, each under a drawn sun at its own hour, change slowly behind
+   the drawn sand, trees and cow. --tone is the hour's sky: it lies behind the words, so they stay easy to read. */
+.hero { --land: 54rem; --at: 0.45; --turn: 40s; padding: calc(var(--bar) + 0.7rem) 0 17.6rem; background: var(--dusk-6); }
+.hours, .hour { position: absolute; inset: 0; overflow: hidden; }
+.hours { z-index: -3; }
+.hour { --sx: 84%; --sy: calc(100% - 16rem); --r: 1.4rem; --s: 0.6rem; background: radial-gradient(circle at var(--sx) var(--sy), var(--c0) var(--r), var(--c1) calc(var(--r) + 1px) calc(var(--r) + var(--s)), var(--c2) calc(var(--r) + var(--s) + 1px) calc(var(--r) + var(--s) * 2.1), var(--c3) calc(var(--r) + var(--s) * 2.1 + 1px) calc(var(--r) + var(--s) * 3.3), var(--c4) calc(var(--r) + var(--s) * 3.3 + 1px) calc(var(--r) + var(--s) * 4.6), var(--c5) calc(var(--r) + var(--s) * 4.6 + 1px) calc(var(--r) + var(--s) * 6), var(--tone) calc(var(--r) + var(--s) * 6 + 1px)); }
+.hour.dawn { --tone: var(--dusk-6); --c0: var(--haldi-100); --c1: var(--haldi-400); --c2: var(--dusk-1); --c3: var(--dusk-2); --c4: var(--dusk-3); --c5: var(--dusk-4); }
+.hour.day { --tone: var(--neel-600); --c0: #fff; --c1: var(--haldi-100); --c2: var(--neel-200); --c3: var(--neel-300); --c4: color-mix(in srgb, var(--neel-300) 60%, var(--neel-600)); --c5: color-mix(in srgb, var(--neel-300) 28%, var(--neel-600)); }
+.hour.afternoon { --tone: color-mix(in srgb, var(--dusk-4) 55%, var(--haldi-800)); --c0: var(--haldi-50); --c1: var(--haldi-100); --c2: var(--haldi-400); --c3: var(--dusk-1); --c4: var(--dusk-2); --c5: var(--dusk-3); }
+.hour.dusk { --tone: var(--neel-800); --c0: var(--haldi-400); --c1: var(--dusk-1); --c2: var(--dusk-3); --c3: var(--dusk-5); --c4: var(--dusk-6); --c5: var(--dusk-7); }
+/* Far dunes in the colours of the hour, so that the land goes on beside the picture. */
+.hour::before { content: ""; position: absolute; inset: auto 0 3.5rem; height: 9rem; background: color-mix(in srgb, var(--c5) 75%, var(--tone)); -webkit-mask: var(--far) 50% 0 / 60rem 100%; mask: var(--far) 50% 0 / 60rem 100%; --far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180' preserveAspectRatio='none'%3E%3Cpath d='M0 90C130 84 190 20 300 16S470 100 620 96S820 44 930 40S1110 96 1200 90V180H0Z'/%3E%3C/svg%3E"); }
+/* The picture rises out of the drawn sky: its top edge fades. */
+.hour img { position: absolute; left: 0; bottom: 3.5rem; width: 100%; height: 14.6rem; object-fit: cover; object-position: 50% var(--y, 50%); --edges: linear-gradient(transparent, #000 32%); -webkit-mask-image: var(--edges); mask-image: var(--edges); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hour.dawn img { left: 14%; width: 112%; --edges: linear-gradient(transparent, #000 32%), linear-gradient(90deg, transparent, #000 24%); }
+.hour.dawn { --y: 40%; } .hour.day { --y: 0%; } .hour.afternoon { --y: 46%; } .hour.dusk { --y: 12%; }
+/* Each hour comes in over the one before; the last one leaves and the first is there again. */
+.hour + .hour { opacity: 0; animation: hour var(--turn) linear infinite; }
+.hour.afternoon { animation-delay: calc(var(--turn) / 4); }
+.hour.dusk { animation-delay: calc(var(--turn) / 2); }
+@keyframes hour { 0%, 18% { opacity: 0; } 25%, 50% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.hour img { animation: near calc(var(--turn) / 2) ease-in-out infinite alternate; transform-origin: 60% 70%; }
+@keyframes near { from { transform: none; } to { transform: scale(1.05); } }
+@media (max-width: 359px) { .herd .calf { display: none; } }
+/* On the sand: who took the pictures, and a switch that stops everything that moves here. */
+.scene > .onsand { position: absolute; inset: auto 0 1.5rem; display: flex; flex-direction: column; align-items: flex-end; color: var(--neel-900); }
+.credit { font-size: 0.8rem; line-height: 1.4; }
+.still { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.still input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.still span { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.7rem 0.15rem 0.5rem; border-radius: 999px; background: var(--neel-900); color: #fff; }
+.still svg { width: 1rem; height: 1rem; fill: currentColor; }
+.still:hover span { background: var(--neel-700); }
+.still input:focus-visible ~ span { outline: 3px solid var(--neel-900); outline-offset: 2px; }
+.still .stop, .still input:checked ~ .go { display: none; }
+.still input:checked ~ .stop { display: inline-flex; }
+.hero:has(.still input:checked) :is(.hours, .picture) * { animation-play-state: paused; }
+@supports not selector(:has(a)) { .hours * { animation: none !important; } .still { display: none; } }
+@media (prefers-reduced-motion: reduce) { .still { display: none; } }
 .picture { position: absolute; inset: 0; z-index: -1; }
-.herd { position: absolute; bottom: 2.3rem; left: calc(50% - 5.4rem); width: 17.5rem; }
+.herd { position: absolute; bottom: 2.6rem; left: 0.6rem; width: 14rem; }
 .herd svg { position: absolute; bottom: 0; height: auto; }
-.herd .cow { left: 0; width: 12.2rem; }
-.herd .calf { left: 9.6rem; bottom: -0.7rem; width: 6.6rem; transform: scaleX(-1); }
+.herd .cow { left: 0; width: 7.6rem; }
+.herd .calf { left: 5.9rem; bottom: -0.4rem; width: 4.1rem; transform: scaleX(-1); }
 .tail, .ear { transform-box: fill-box; }
 .tail { transform-origin: 90% 0; animation: tail 7s ease-in-out infinite; }
 .calf .tail { animation-duration: 5.2s; animation-delay: -2s; }
@@ -175,29 +207,39 @@ a:hover { color: var(--neel-900); }
 
 .scene h1 { font-family: var(--font-display); font-weight: 400; line-height: 1.22; }
 :lang(en) .scene h1 { line-height: 1.08; }
-.invocation { color: var(--haldi-400); }
+.invocation { color: var(--haldi-100); }
 .hero h1 { margin-top: 0.1rem; max-width: 8.6em; font-size: clamp(2.2rem, 10.4vw, 3.2rem); }
 .hero .place { margin-top: 0.4rem; color: var(--ink-soft); }
 .hero .tagline { display: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.hero .btn.ghost:not(:hover) { background: rgb(22 31 69 / 0.78); }
 .hero .actions { margin-top: 0.9rem; }
 @media (max-width: 759px) { .hero .btn { padding-inline: 0.95rem; } }
 @media (min-width: 760px) {
-  .hero { --land: 92rem; --at: 0.5; --sx: calc(50% + 11rem); --sy: calc(100% - 17rem); --r1: 6rem; --s: 2rem; padding-bottom: 19rem; }
+  .hero { --land: 92rem; --at: 0.5; padding-bottom: 19rem; }
   .hero h1 { font-size: clamp(3.2rem, 5.9vw, 4.1rem); }
+  :lang(en) .hero h1 { font-size: clamp(2.9rem, 5.4vw, 3.2rem); }
   .hero .tagline { display: block; margin-top: 0.6rem; font-size: 1.2rem; max-width: 24ch; }
   .hero .place { font-size: 1.05rem; }
   .hero .actions { margin-top: 1.3rem; }
-  .herd { bottom: 4.6rem; left: calc(50% + 0.5rem); }
-  .herd .cow { width: 17rem; } .herd .calf { left: 13.6rem; width: 9rem; bottom: -0.9rem; }
+  .hour { --sx: calc(50% + 14rem); --sy: calc(var(--bar) + 7.6rem); --r: 1.9rem; --s: 0.95rem; }
+  .hour img { left: calc(50% - 20rem); bottom: 4rem; width: calc(50% + 20rem); height: calc(100% - var(--bar) - 9.6rem); --edges: linear-gradient(transparent, #000 34%), linear-gradient(90deg, transparent, #000 22%); }
+  .hour::before { bottom: 4rem; height: 15rem; -webkit-mask-size: 88rem 100%; mask-size: 88rem 100%; }
+  .hour.dawn img, .hour.day img { left: calc(50% - 9rem); width: 46rem; --edges: linear-gradient(transparent, #000 34%), linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  .hour::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--tone) calc(50% - 8rem), transparent calc(50% + 8rem)); -webkit-mask-image: linear-gradient(#000 60%, transparent 84%); mask-image: linear-gradient(#000 60%, transparent 84%); }
+  /* The afternoon is the lightest hour: its tone reaches to the end of the longest line of words. */
+  .hero { --words: 19rem; } :lang(en) .hero { --words: 26rem; }
+  .hours .hour.afternoon::after { --end: calc(max(var(--gutter), 50% - var(--page) / 2 + var(--gutter)) + var(--words)); background: linear-gradient(90deg, var(--tone) var(--end), transparent calc(var(--end) + 10rem)); }
+  .herd { bottom: 4.6rem; left: max(var(--gutter), calc(50% - var(--page) / 2 + var(--gutter))); }
+  .herd .cow { width: 13rem; } .herd .calf { left: 10.4rem; width: 7rem; bottom: -0.7rem; }
   .birds { display: block; left: 66%; top: 13%; } .birds svg { width: 1.9rem; }
+  .scene > .onsand { bottom: 3.6rem; flex-direction: row; align-items: center; justify-content: flex-end; gap: 0.9rem; }
+  .credit { font-size: 0.85rem; }
 }
 @media (min-width: 1100px) {
-  .hero { --land: max(100%, 98rem); --sx: calc(50% + 16.4rem); --sy: calc(100% - 19rem); --r1: 7.2rem; --s: 2.7rem; padding: calc(var(--bar) + 1.5rem) 0 17.2rem; }
+  .hero { --land: max(100%, 98rem); padding: calc(var(--bar) + 1.5rem) 0 17.2rem; }
   .hero .tagline { max-width: none; }
-  .herd { left: calc(50% + 5.5rem); }
-  .birds { left: 40%; top: 17%; }
-  .herd .cow { width: 20.5rem; } .herd .calf { left: 17rem; width: 11rem; }
+  .hero { --words: 24.5rem; } :lang(en) .hero { --words: 28.5rem; }
 }
 
 /* The other pages: the same land, lower, at another hour. */
@@ -345,11 +387,13 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
   .give .qr { margin-inline: auto; }
   .give .upiid { padding-inline: 0; font-size: 1.08rem; }
   .give .actions { justify-content: center; }
-  /* The cow and calf move to the middle, and the sun with them, smaller so that the words stay on dark sky. */
-  .gives .hero { --sx: calc(50% + 4rem); --sy: calc(100% - 17.6rem); --r1: 5.6rem; --s: 1.9rem; }
-  .gives .herd { left: calc(50% - 7rem); }
-  .gives .herd .cow { width: 18rem; }
-  .gives .herd .calf { left: -7.8rem; width: 9rem; transform: none; }
+  /* The words, a clear view of the picture, then the box: the pictures keep their best part in the middle. */
+  .gives .hour { --sx: calc(50% + 4.6rem); }
+  .gives .hour::after { background: linear-gradient(90deg, var(--tone) calc(50% - 11rem), transparent calc(50% + 2rem)); }
+  .gives .hour.day img { left: calc(50% - 21.5rem); }
+  .gives .hour.dawn img { left: calc(50% - 14rem); width: 42rem; }
+  :lang(en) .gives .hero { padding-bottom: 19rem; }
+  .gives .onsand { padding-right: calc(var(--gutter) + 22rem); }
   .gives .birds { left: 34%; top: 11%; }
 }
 .pay .ledger { display: flex; flex-direction: column; }
@@ -553,7 +597,7 @@ footer .social { gap: 0.6rem; margin-bottom: 0.3rem; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } ::view-transition-group(*) { animation: none !important; } }
 @media print {
-  .top nav, .langswitch, .previewbar, .hero .actions, .social, .night, .sky, .stars, .land, .picture, .glow { display: none; }
+  .top nav, .langswitch, .previewbar, .hero .actions, .social, .night, .sky, .stars, .land, .picture, .hours, .scene > .onsand { display: none; }
   .top { height: auto; margin: 0; } .top a, .scene, .scene *, footer, footer * { color: #000 !important; }
   .scene, .ground { background: none; padding-block: 1rem; min-height: 0; }
 }
