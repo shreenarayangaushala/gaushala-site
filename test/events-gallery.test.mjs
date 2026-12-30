@@ -126,7 +126,7 @@ test("the live donate page carries the details in content/site.mjs, and the QR p
 
 test("the gallery shows confirmed photos and videos", () => {
   const html = full("en/gallery/index.html");
-  assert.ok(html.includes('<a class="frame" href="/media/p5.jpg"><img src="/media/p5.jpg" width="1600" height="1200" alt="Photo 5" loading="lazy" decoding="async"></a>'));
+  assert.ok(html.includes('<div class="frame photo"><img src="/media/p5.jpg" width="1600" height="1200" alt="Photo 5" loading="lazy" decoding="async"><button type="button" class="open" popovertarget="photo-p5-jpg"'));
   assert.ok(html.includes('href="https://www.youtube.com/watch?v=abc123XYZ_-"') && html.includes('<img src="/media/v1.jpg" alt=""'));
   assert.ok(html.includes('<video class="frame" controls preload="none" poster="/media/v2.jpg" src="/media/v2.mp4"></video>'));
   assert.ok(!html.includes("secret.jpg") && !html.includes(T.en.photoSoon) && !html.includes(T.en.gallerySoon));

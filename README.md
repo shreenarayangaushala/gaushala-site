@@ -21,7 +21,7 @@ The drawings are in `static/art/`: `home` (evening), `dawn` (Donate), `day` (Gal
 the home page so that `src/styles.css` can move their tails and ears; this stops for people who ask their
 device for less motion. The skies, suns and stars are in `src/styles.css`. They are drawings, never shown as photos.
 On the home page four real pictures (`static/media/hero-*.webp` for phones, `hero-*-large.webp` for wide screens, `hero-*-xl.webp` for high-resolution ones: dawn, day, afternoon, dusk) change slowly behind the
-drawn sand of `home-stage`, by CSS only. A visitor can stop them. For people who ask for less motion
+drawn sand of `home-stage`, by CSS only. There is no pause button: the owner asked for it to go. For people who ask for less motion
 (battery saver on many Android phones does too) they only fade, without the slow zoom. Three are stills from the drone film. All four
 were cleaned and enlarged with an upscaler (Real-ESRGAN) from the originals; nothing was drawn in. The dusk picture is
 the film at 3.2 s, coloured after the sunset at 2 s of the same shot, because the sunset itself is too dark to be sharp.
@@ -40,7 +40,7 @@ the file are shown only in the preview.
 ## Photos and videos
 
 Put photo files in `static/media/` and list them in `content/gallery.mjs` with a caption in both
-languages. A video is either a YouTube video (give its id and a still picture) or a short file in
+languages. A photo opens large over the page (`popover`, no script). A video is either a YouTube video (give its id and a still picture) or a short file in
 `static/media/`. The first few photos are also
 shown on the home page, beside the video marked `home: true`. Keep each photo under about
 400 KB; use only pictures the gaushala took or may show.
