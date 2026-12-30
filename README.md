@@ -3,7 +3,7 @@
 The welcome site at https://shreenarayangaushala.org, in Hindi (`/`) and English (`/en/`).
 The management system is a separate project (`gaushala-web`) on its own address.
 
-Plain HTML and one CSS file. No JavaScript, no database, nothing to install except Node.
+Plain HTML and one CSS file. One tiny script (`static/copy.js`, copies the UPI id), no database, nothing to install except Node.
 
 ## Change the words or facts
 
@@ -20,6 +20,9 @@ The drawings are in `static/art/`: `home` (evening), `dawn` (Donate), `day` (Gal
 `fair` (Events), `quiet` (privacy policy and 404) and `night` (footer). The cow and calf are written into
 the home page so that `src/styles.css` can move their tails and ears; this stops for people who ask their
 device for less motion. The skies, suns and stars are in `src/styles.css`. They are drawings, never shown as photos.
+On the home page four real pictures (`static/media/hero-*.webp` for phones, `hero-*-large.webp` for wide screens: dawn, day, afternoon, dusk) change slowly behind the
+drawn sand of `home-stage`, by CSS only. A visitor can stop them, and they stand still for people who ask for less
+motion. Three are stills from the drone film, so its maker is named under them.
 `static/og.png`, the picture shown when a link is shared, is the home scene at 1200 by 630.
 
 ## Events
@@ -53,7 +56,7 @@ left out of the real site. To put one live, paste its address in `url` and set `
 
 The home page and the Donate page show each of these once it is confirmed in `content/site.mjs`: `UPI` (the id and the
 QR picture), `BANK`, `PHONE`, and a `https://wa.me/` WhatsApp link in `OFFICIAL_LINKS`. Until then it
-gives directions to the office and the email address. The UPI box is at the top of the home page.
+gives directions to the office and the email address. On the home page the UPI box comes right after the pictures.
 
 ## Map and how to reach
 

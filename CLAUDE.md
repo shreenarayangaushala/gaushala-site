@@ -19,7 +19,8 @@ There is nothing to install. The live build prints what it left out and why.
   facts stay `confirmed: false`. Only the gaushala can confirm one; never flip the flag on your own.
 - **No stock or AI-generated photos** presented as the gaushala. Only pictures it took or may show.
 - **The GitHub repository is public.** `confirmed: false` hides a fact from the site, not from the repo.
-- **No dependencies and no client-side JavaScript.** Plain HTML and one CSS file. Use CSS or native HTML
+- **No dependencies, and no client-side JavaScript but `static/copy.js`** (copies the UPI id; the owner asked for it, and
+  the page works without it). Plain HTML and one CSS file. Use CSS or native HTML
   (`<details>`, `popover`) first; ask before adding a script.
 - **Every word exists in both languages.** Add it to `T.hi` and `T.en` in `content/site.mjs`, never in
   `build.mjs`. Use plain, everyday Hindi.
@@ -58,8 +59,9 @@ The owner rejected two plainer versions ("white and empty on the desktop", "boxe
 chose this one from three full designs. Keep what they asked for:
 
 - **The desert scene is the base.** It is memorable, belongs to the place, and its warm sand page replaced the white.
-- **The UPI box with the QR code is at the top of the home page.** On phones it follows the scene and has a button
-  that opens the UPI app instead of the QR code, because a phone cannot scan its own screen.
+- **The UPI box with the QR code comes right after the scene on the home page**, as a low band on the edge of the sand. It
+  stood in the sky until real pictures came there and it covered them. On phones it has a button that opens the UPI app
+  instead of the QR code, because a phone cannot scan its own screen.
 - **The printed borders** go around boxes of facts (UPI, bank, registration, contact, visit) and nowhere else. In the
   version that also had them down the sides of the page they felt heavy.
 - **Donate, Call and WhatsApp stay at the bottom of a phone screen** on Home, Events, Gallery and Contact.
@@ -80,8 +82,8 @@ colour tiles. They are only in the local branches `design-b` and `design-c`, on 
   English and Hindi break at different widths.
 - `.framed` takes up to 1.5rem on each side. Recheck the account number and the UPI id in any box that gets it.
 - `.framed` is written as `:is(.panel, .ledger).framed` so that a later `border` rule does not remove the print.
-- With the UPI box in the sky (1240 px and wider) the cow, calf and sun move to the middle. The sun's rings must stay
-  dark behind the words: white text needs `--dusk-4` or darker, large headings `--dusk-3`.
+- White text over the home pictures needs the hour's `--tone` behind it: measure it at several moments of the change, in
+  both languages. The credit on the sand must stay clear of the drawn grass.
 - Home has two forms, with and without a confirmed UPI id (`.gives`). Check both, using
   `SITE_FILE=$PWD/test/fixtures/site-unconfirmed.mjs`.
 - The Google map is often blank grey in headless screenshots. That is not a fault; look at it in a real browser.

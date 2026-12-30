@@ -84,8 +84,18 @@ test("the home picture is described in both languages, and the account number an
 
 test("the UPI id has a row of its own on Home and Donate, so the QR code cannot cover it", () => {
   for (const p of ["index.html", "donate/index.html", "en/index.html", "en/donate/index.html"]) {
-    assert.match(page(p), /<\/div>\n<p class="upiid">[^<]+<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
+    assert.match(page(p), /<\/div>\n<p class="upiid"><span class="id">[^<]+<\/span><button type="button" hidden .*<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
   }
+});
+
+test("the UPI id can be copied, and the script is only on the pages that show it", () => {
+  for (const p of ["index.html", "en/index.html", "donate/index.html", "en/donate/index.html"]) {
+    const html = page(p), t = T[p.startsWith("en/") ? "en" : "hi"];
+    assert.ok(html.includes(`aria-label="${t.upiCopy}"`) && html.includes(`data-done="${t.upiCopied}"`), p);
+    assert.equal(html.split('<script src="/copy.js" defer>').length, 2, p);
+  }
+  assert.ok(existsSync(join(ROOT, "dist/copy.js")));
+  assert.ok(!page("contact/index.html").includes("copy.js"));
 });
 
 test("the home page gives by UPI at the top, before the story of the gaushala, with the QR code", () => {
@@ -106,4 +116,18 @@ test("the UPI, bank and contact boxes have the printed border", () => {
 test("on phones the bar at the bottom has donate, call and WhatsApp", () => {
   const bar = page("contact/index.html").match(/<div class="donatebar">.*/)[0];
   for (const href of ["/donate/", "tel:", "https://wa.me/"]) assert.ok(bar.includes(`href="${href}`), href);
+});
+
+test("the home page's changing pictures are there, light, silent to screen readers, and can be stopped", () => {
+  const css = page("styles.css");
+  for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
+    for (const [, big] of page(p).matchAll(/(\/media\/hero-[a-z]+-large\.webp) 1800w/g)) assert.ok(existsSync(join(ROOT, "static", big)) && statSync(join(ROOT, "static", big)).size < 350e3, big);
+    assert.equal(page(p).split("-large.webp 1800w").length - 1, 4);
+    const pictures = [...page(p).matchAll(/<img src="(\/media\/hero-[^"]+)" width="\d+" height="\d+" alt=""/g)].map((m) => m[1]);
+    assert.equal(pictures.length, 4);
+    assert.ok(pictures.reduce((sum, src) => sum + statSync(join(ROOT, "static", src)).size, 0) < 700000);
+    assert.ok(page(p).includes(`<input type="checkbox" aria-label="${T[lang].heroPauseLabel}">`));
+    for (const words of ["heroPause", "heroPlay", "heroCredit"]) assert.ok(page(p).includes(T[lang][words]), words);
+  }
+  assert.match(css, /:has\(\.still input:checked\)[^}]*animation-play-state: paused/);
 });
