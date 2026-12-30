@@ -88,6 +88,12 @@ test("the UPI id has a row of its own on Home and Donate, so the QR code cannot 
   }
 });
 
+test("with less motion asked for, the home pictures still change by a fade, and can be paused", () => {
+  const css = page("styles.css"), rules = css.slice(css.indexOf("@supports selector(:has(a)) { @media (prefers-reduced-motion: reduce)")).split("\n")[0];
+  assert.match(rules, /\.hour \+ \.hour \{ animation: hour [^}]*!important/);
+  assert.match(rules, /:checked\) \.hour \{ animation-play-state: paused !important/);
+});
+
 test("the UPI id can be copied, and the script is only on the pages that show it", () => {
   for (const p of ["index.html", "en/index.html", "donate/index.html", "en/donate/index.html"]) {
     const html = page(p), t = T[p.startsWith("en/") ? "en" : "hi"];

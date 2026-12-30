@@ -181,7 +181,6 @@ a:hover { color: var(--neel-900); }
 .still input:checked ~ .stop { display: inline-flex; }
 .hero:has(.still input:checked) :is(.hours, .picture) * { animation-play-state: paused; }
 @supports not selector(:has(a)) { .hours * { animation: none !important; } .still { display: none; } }
-@media (prefers-reduced-motion: reduce) { .still { display: none; } }
 .picture { position: absolute; inset: 0; z-index: -1; }
 .herd { position: absolute; bottom: 2.6rem; left: 0.6rem; width: 14rem; }
 .herd svg { position: absolute; bottom: 0; height: auto; }
@@ -601,6 +600,9 @@ footer .social { gap: 0.6rem; margin-bottom: 0.3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } ::view-transition-group(*) { animation: none !important; } }
+/* Battery saver on many Android phones also asks for less motion. The home pictures then still change, by a plain fade:
+   nothing moves or zooms, and the Pause button stays. */
+@supports selector(:has(a)) { @media (prefers-reduced-motion: reduce) { .hour + .hour { animation: hour var(--turn) linear infinite !important; } .hour.afternoon { animation-delay: calc(var(--turn) / 4) !important; } .hour.dusk { animation-delay: calc(var(--turn) / 2) !important; } .hero:has(.still input:checked) .hour { animation-play-state: paused !important; } } }
 @media print {
   .top nav, .langswitch, .previewbar, .hero .actions, .social, .night, .sky, .stars, .land, .picture, .hours, .scene > .onsand { display: none; }
   .top { height: auto; margin: 0; } .top a, .scene, .scene *, footer, footer * { color: #000 !important; }
