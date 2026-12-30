@@ -366,7 +366,9 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 .said:not(:empty) { position: absolute; left: 0; bottom: calc(100% + 0.25rem); padding: 0.1rem 0.7rem; border-radius: var(--radius-control); background: var(--charagah-700); color: #fff; font-size: 0.95rem; font-weight: 600; }
 @media (max-width: 759px) { .said:not(:empty) { left: auto; right: 0; } }
 /* The button opens an app on this phone, so it is only for phones; so is the note on the QR code. */
-@media (max-width: 759px) { .scan .qr { margin-inline: auto; } .scan .phone { text-align: center; } .brief .scan { display: none; } .panel.upi.brief { grid-template: "say" "id" "open" / minmax(0, 1fr); } }
+@media (max-width: 759px) { .scan .qr { margin-inline: auto; } .scan .phone { text-align: center; }
+  /* Home on a phone: like a payment slip, the QR code first, then the id and the buttons, with nothing in between. */
+  .panel.upi.brief { grid-template: "say" "scan" "id" "open" / minmax(0, 1fr); } .brief .say { text-align: center; } .brief .say p, .brief .scan .phone { display: none; } .brief .upiid { margin-top: 0.5rem; } }
 @media (min-width: 760px) {
   .upi .phone, .upi:not(.brief) .actions { display: none; }
   .panel.upi { grid-template: "say scan" 1fr "id id" auto / minmax(0, 1fr) auto; }

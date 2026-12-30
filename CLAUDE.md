@@ -72,8 +72,8 @@ chose this one from three full designs. Keep what they asked for:
 
 - **The desert scene is the base.** It is memorable, belongs to the place, and its warm sand page replaced the white.
 - **The UPI box with the QR code comes right after the scene on the home page**, as a low band on the edge of the sand. It
-  stood in the sky until real pictures came there and it covered them. On phones it has a button that opens the UPI app
-  instead of the QR code, because a phone cannot scan its own screen.
+  stood in the sky until real pictures came there and it covered them. On phones it also has a button that opens the UPI app,
+  because a phone cannot scan its own screen; the owner still wants the QR code there, to show or to save.
 - **The printed borders** go around boxes of facts (UPI, bank, registration, contact, visit) and nowhere else. In the
   version that also had them down the sides of the page they felt heavy.
 - **Donate, Call and WhatsApp stay at the bottom of a phone screen** on Home, Events, Gallery and Contact.
@@ -103,7 +103,13 @@ colour tiles. They are only in the local branches `design-b` and `design-c`, on 
 
 ## Checking a UI change
 
-1. Look at the rendered page, not only the code: 320, 375, 768, 1240 and 1440 px wide, in Hindi and English.
+**Every change is checked on every kind of device before it is shown to the owner or published** (the owner asked for
+this in December 2026): small phone (320), phone (375 and 414), phone held sideways (667 x 375), tablet (768), laptop
+(1240) and desktop (1440 and 1920), in Hindi and English. Look at each one, and use what you changed there: tap it, open
+it, close it. Whatever is on one device must be on the others too. If something is left out on one of them on purpose,
+tell the owner before publishing; the QR code was once missing on phones and they found out by themselves.
+
+1. Look at the rendered page, not only the code: every size above, in both languages.
 2. Check the **live** build as well as the preview. They differ: the live one hides unconfirmed facts and
    leaves empty sections out, which is what visitors see today.
 3. No sideways scrolling, tap targets at least 44 px, visible keyboard focus, text contrast 4.5:1.
