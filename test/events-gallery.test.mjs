@@ -122,6 +122,8 @@ test("the live donate page carries the details in content/site.mjs, and the QR p
   for (const x of [BANK.accountNumber, BANK.ifsc]) assert.ok(html.includes(x), x);
   assert.equal(html.includes(UPI.id), UPI.confirmed, "the UPI id shows only while it is confirmed");
   assert.ok(existsSync(join(ROOT, "static", UPI.qr)));
+  assert.ok(UPI.link.startsWith(`upi://pay?pa=${UPI.id}&`) && /&sign=[\w+/]+=*$/.test(UPI.link), "the bank's signed link");
+  if (UPI.confirmed) assert.ok(html.includes(`href="${UPI.link.replaceAll("&", "&amp;")}"`), "the button opens the signed link unchanged");
   assert.equal(html.includes(`<dt>${T.en.bankLabels.name}</dt>`), Boolean(BANK.accountNameHi && BANK.accountNameEn));
 });
 

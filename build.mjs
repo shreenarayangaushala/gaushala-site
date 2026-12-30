@@ -191,7 +191,7 @@ const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="two"><rect x
  * beside it, so that no part of it can be covered. On a phone the button opens a UPI app.
  */
 function upiPanel(t, { level, title, text, more = "", size }) {
-  const link = `upi://pay?pa=${UPI.id}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
+  const link = UPI.link || `upi://pay?pa=${UPI.id}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
   return `<div class="panel upi framed haldi${more ? " brief" : ""}"><div class="say"><h${level}>${esc(title)}${UPI.confirmed ? "" : todo(t)}</h${level}><p>${esc(text)}</p></div>
 <p class="upiid"><span class="id">${esc(UPI.id)}</span><button type="button" hidden aria-label="${esc(t.upiCopy)}" title="${esc(t.upiCopy)}" data-done="${esc(t.upiCopied)}">${COPY}</button><span class="said" role="status"></span></p>
 <p class="actions"><a class="btn neel phone" href="${esc(link)}">${esc(t.upiOpen)}</a>${more}</p>
