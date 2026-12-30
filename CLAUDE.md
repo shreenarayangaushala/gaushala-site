@@ -83,7 +83,7 @@ colour tiles. They are only in the local branches `design-b` and `design-c`, on 
 - `.framed` takes up to 1.5rem on each side. Recheck the account number and the UPI id in any box that gets it.
 - `.framed` is written as `:is(.panel, .ledger).framed` so that a later `border` rule does not remove the print.
 - White text over the home pictures needs the hour's `--tone` behind it: measure it at several moments of the change, in
-  both languages. The credit on the sand must stay clear of the drawn grass.
+  both languages.
 - Home has two forms, with and without a confirmed UPI id (`.gives`). Check both, using
   `SITE_FILE=$PWD/test/fixtures/site-unconfirmed.mjs`.
 - The Google map is often blank grey in headless screenshots. That is not a fault; look at it in a real browser.
