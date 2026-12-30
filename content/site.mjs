@@ -46,7 +46,7 @@ export const PHONE = { value: "+91 99835 70542", confirmed: true };
 export const OFFICIAL_LINKS = [
   { key: "facebook", url: "", confirmed: false },
   { key: "whatsapp", url: "https://wa.me/919983570542", confirmed: true },
-  { key: "instagram", url: "", confirmed: false },
+  { key: "instagram", url: "https://www.instagram.com/shree_narayan_gaushala04/", confirmed: true },
   { key: "youtube", url: "", confirmed: false },
   { key: "email", url: `mailto:${EMAIL}`, confirmed: true },
 ];
