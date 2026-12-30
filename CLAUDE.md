@@ -50,7 +50,8 @@ land at night. Below the scene the information stays compact and calm.
 - Keep it compact and full: on a desktop, facts sit side by side. No page that is mostly empty.
 - `static/art/*.svg` are drawings. They are decoration, never shown as photos. Movement is CSS only, gentle, and
   stops under `prefers-reduced-motion`. Only the home pictures still change there, by a plain fade: phones in battery
-  saver ask for less motion too, and the owner saw them stand still.
+  saver ask for less motion too, and the owner saw them stand still. They
+  have no pause button: the owner found it unprofessional.
 - Haldi on white is only 2.2:1. Use it for decoration there, never for text or as the only focus mark.
 - Devanagari needs more line height than Latin. Check both languages after any type change.
 

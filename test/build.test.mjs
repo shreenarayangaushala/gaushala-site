@@ -88,10 +88,9 @@ test("the UPI id has a row of its own on Home and Donate, so the QR code cannot 
   }
 });
 
-test("with less motion asked for, the home pictures still change by a fade, and can be paused", () => {
-  const css = page("styles.css"), rules = css.slice(css.indexOf("@supports selector(:has(a)) { @media (prefers-reduced-motion: reduce)")).split("\n")[0];
+test("with less motion asked for, the home pictures still change by a fade", () => {
+  const css = page("styles.css"), rules = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce) { .hour")).split("\n")[0];
   assert.match(rules, /\.hour \+ \.hour \{ animation: hour [^}]*!important/);
-  assert.match(rules, /:checked\) \.hour \{ animation-play-state: paused !important/);
 });
 
 test("the UPI id can be copied, and the script is only on the pages that show it", () => {
@@ -124,8 +123,7 @@ test("on phones the bar at the bottom has donate, call and WhatsApp", () => {
   for (const href of ["/donate/", "tel:", "https://wa.me/"]) assert.ok(bar.includes(`href="${href}`), href);
 });
 
-test("the home page's changing pictures are there, light, silent to screen readers, and can be stopped", () => {
-  const css = page("styles.css");
+test("the home page's changing pictures are there, light and silent to screen readers, with no button on them", () => {
   for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
     for (const [, big] of page(p).matchAll(/(\/media\/hero-[a-z]+-large\.webp) 1800w/g)) assert.ok(existsSync(join(ROOT, "static", big)) && statSync(join(ROOT, "static", big)).size < 350e3, big);
     assert.equal(page(p).split("-large.webp 1800w").length - 1, 4);
@@ -135,8 +133,6 @@ test("the home page's changing pictures are there, light, silent to screen reade
     const pictures = [...page(p).matchAll(/<img src="(\/media\/hero-[^"]+)" width="\d+" height="\d+" alt=""/g)].map((m) => m[1]);
     assert.equal(pictures.length, 4);
     assert.ok(pictures.reduce((sum, src) => sum + statSync(join(ROOT, "static", src)).size, 0) < 700000);
-    assert.ok(page(p).includes(`<input type="checkbox" aria-label="${T[lang].heroPauseLabel}">`));
-    for (const words of ["heroPause", "heroPlay"]) assert.ok(page(p).includes(T[lang][words]), words);
+    assert.ok(!page(p).includes('type="checkbox"'), lang);
   }
-  assert.match(css, /:has\(\.still input:checked\)[^}]*animation-play-state: paused/);
 });
