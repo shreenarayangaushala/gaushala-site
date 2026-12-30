@@ -113,6 +113,9 @@ test("the home page's changing pictures are there, light, silent to screen reade
   for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
     for (const [, big] of page(p).matchAll(/(\/media\/hero-[a-z]+-large\.webp) 1800w/g)) assert.ok(existsSync(join(ROOT, "static", big)) && statSync(join(ROOT, "static", big)).size < 350e3, big);
     assert.equal(page(p).split("-large.webp 1800w").length - 1, 4);
+    const sharp = [...page(p).matchAll(/(\/media\/hero-[a-z]+-xl\.webp) 2560w/g)].map((m) => join(ROOT, "static", m[1]));
+    assert.equal(sharp.length, 4, "each picture has a copy for high-resolution screens");
+    for (const file of sharp) assert.ok(existsSync(file) && statSync(file).size < 400e3, file);
     const pictures = [...page(p).matchAll(/<img src="(\/media\/hero-[^"]+)" width="\d+" height="\d+" alt=""/g)].map((m) => m[1]);
     assert.equal(pictures.length, 4);
     assert.ok(pictures.reduce((sum, src) => sum + statSync(join(ROOT, "static", src)).size, 0) < 700000);

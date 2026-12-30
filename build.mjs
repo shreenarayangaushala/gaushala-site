@@ -317,7 +317,7 @@ function socialIcons(t) {
 const BIRD = '<svg viewBox="0 0 40 20" width="40" height="20"><path d="M20 12C15 3 8 2 1 5C8 5 13 9 18 15C19 17 21 17 22 15C27 9 32 5 39 5C32 2 25 3 20 12Z"/></svg>';
 
 /** The pictures that pass behind the drawn sand on the home page, one for each part of the day. */
-const HOURS = [["dawn", 1080, 1053], ["day", 1080, 1190], ["afternoon", 1080, 949], ["dusk", 1080, 1101]];
+const HOURS = [["dawn", 1080, 1053], ["day", 1080, 1191], ["afternoon", 1080, 949], ["dusk", 1080, 1101]];
 const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
 
@@ -330,7 +330,7 @@ function home(t) {
   const film = media("video").find((m) => m.home);
   const give = showUpi ? upiPanel(t, { level: 2, title: t.upiHome, text: t.donateIntro, more: `<a class="btn line" href="${url(t.lang, "donate")}">${esc(t.otherWays)}</a>`, size: 210 }) : "";
   const body = `<div class="opening${give ? " gives" : ""}"><div class="scene hero">
-<div class="hours">${HOURS.map(([hour, w, h], i) => `<div class="hour ${hour}"><img src="/media/hero-${hour}.webp" width="${w}" height="${h}" alt="" srcset="/media/hero-${hour}.webp 1080w, /media/hero-${hour}-large.webp 1800w" sizes="(min-width: 760px) max(60rem, 50vw + 26rem), 70vw"${i ? "" : ' fetchpriority="high"'}></div>`).join("")}</div>
+<div class="hours">${HOURS.map(([hour, w, h], i) => `<div class="hour ${hour}"><img src="/media/hero-${hour}.webp" width="${w}" height="${h}" alt="" srcset="/media/hero-${hour}.webp 1080w, /media/hero-${hour}-large.webp 1800w, /media/hero-${hour}-xl.webp 2560w" sizes="(min-width: 760px) max(60rem, 50vw + 26rem), 70vw"${i ? "" : ' fetchpriority="high"'}></div>`).join("")}</div>
 <div class="picture" role="img" aria-label="${esc(t.artAlt)}">
 <div class="birds">${BIRD.repeat(5)}</div>
 <img class="land" src="/art/home-stage.svg" width="2400" height="640" alt="">
