@@ -147,7 +147,7 @@ a:hover { color: var(--neel-900); }
 
 /* Home: a day passes. Real pictures of the gaushala, each under a drawn sun at its own hour, change slowly behind
    the drawn sand, trees and cow. --tone is the hour's sky: it lies behind the words, so they stay easy to read. */
-.hero { --land: 54rem; --at: 0.45; --turn: 8s; padding: calc(var(--bar) + 0.7rem) 0 20.4rem; background: var(--dusk-6); }
+.hero { --land: 54rem; --at: 0.45; --turn: 16s; padding: calc(var(--bar) + 0.7rem) 0 20.4rem; background: var(--dusk-6); }
 .hours, .hour { position: absolute; inset: 0; overflow: hidden; }
 .hours { z-index: -3; }
 .hour { --sx: 84%; --sy: calc(100% - 18.8rem); --r: 1.4rem; --s: 0.6rem; background: radial-gradient(circle at var(--sx) var(--sy), var(--c0) var(--r), var(--c1) calc(var(--r) + 1px) calc(var(--r) + var(--s)), var(--c2) calc(var(--r) + var(--s) + 1px) calc(var(--r) + var(--s) * 2.1), var(--c3) calc(var(--r) + var(--s) * 2.1 + 1px) calc(var(--r) + var(--s) * 3.3), var(--c4) calc(var(--r) + var(--s) * 3.3 + 1px) calc(var(--r) + var(--s) * 4.6), var(--c5) calc(var(--r) + var(--s) * 4.6 + 1px) calc(var(--r) + var(--s) * 6), var(--tone) calc(var(--r) + var(--s) * 6 + 1px)); }
