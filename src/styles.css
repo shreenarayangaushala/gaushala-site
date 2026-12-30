@@ -360,13 +360,25 @@ address { margin-top: 0.4rem; font-style: normal; line-height: 1.55; }
 .pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .panel.upi { background: var(--haldi-50); color: var(--neel-900); }
 .upi h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); }
-.upiid { font-size: clamp(0.92rem, 4.7vw, 1.45rem); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.upiid { font-size: clamp(0.8rem, 4.1vw, 1.45rem); font-weight: 700; line-height: 1.4; white-space: nowrap; }
 .scan .phone { margin: 0 0 0.5rem; font-size: 0.95rem; }
 .panel.upi { display: grid; grid-template: "say" "id" "open" "scan" / minmax(0, 1fr); gap: 0.9rem 1.8rem; }
 .upi .say { grid-area: say; } .upi .upiid { grid-area: id; } .upi .actions { grid-area: open; } .upi .scan { grid-area: scan; }
 .upi .upiid, .upi .actions { margin: 0; }
 .upi .upiid { padding: 0.45rem 0.5rem; border-radius: var(--radius-control); background: var(--haldi-100); text-align: center; }
 .upi .actions .btn { flex: 1 0 100%; }
+/* A tap anywhere on the id copies it (static/copy.js); the icon says so, then turns into a tick. */
+.upi .upiid { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; }
+@media (max-width: 519px) { .upi .upiid { padding-inline: 0.2rem; } }
+.upiid button { flex: none; display: grid; padding: 0; border: 0; background: none; color: var(--neel-700); cursor: pointer; }
+.upiid button[hidden], .upiid .tick, .copied .two { display: none; }
+.upiid button::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-control); }
+.upiid button:hover::after { box-shadow: inset 0 0 0 1.5px var(--haldi-500); }
+.upiid button:focus-visible { outline: none; } .upiid button:focus-visible::after { outline: 3px solid var(--neel-800); outline-offset: 2px; }
+.upiid svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.copied .tick { display: block; stroke-width: 3; } .copied button { color: var(--charagah-700); }
+.said:not(:empty) { position: absolute; left: 0; bottom: calc(100% + 0.25rem); padding: 0.1rem 0.7rem; border-radius: var(--radius-control); background: var(--charagah-700); color: #fff; font-size: 0.95rem; font-weight: 600; }
+@media (max-width: 759px) { .said:not(:empty) { left: auto; right: 0; } }
 /* The button opens an app on this phone, so it is only for phones; so is the note on the QR code. */
 @media (max-width: 759px) { .scan .qr { width: 11.5rem; margin-inline: auto; } .scan .phone { text-align: center; } .brief .scan { display: none; } .panel.upi.brief { grid-template: "say" "id" "open" / minmax(0, 1fr); } }
 @media (min-width: 760px) {

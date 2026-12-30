@@ -19,7 +19,8 @@ There is nothing to install. The live build prints what it left out and why.
   facts stay `confirmed: false`. Only the gaushala can confirm one; never flip the flag on your own.
 - **No stock or AI-generated photos** presented as the gaushala. Only pictures it took or may show.
 - **The GitHub repository is public.** `confirmed: false` hides a fact from the site, not from the repo.
-- **No dependencies and no client-side JavaScript.** Plain HTML and one CSS file. Use CSS or native HTML
+- **No dependencies, and no client-side JavaScript but `static/copy.js`** (copies the UPI id; the owner asked for it, and
+  the page works without it). Plain HTML and one CSS file. Use CSS or native HTML
   (`<details>`, `popover`) first; ask before adding a script.
 - **Every word exists in both languages.** Add it to `T.hi` and `T.en` in `content/site.mjs`, never in
   `build.mjs`. Use plain, everyday Hindi.

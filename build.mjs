@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds the public site into dist/. No dependencies: plain HTML, one CSS file, no JavaScript.
+ * Builds the public site into dist/. No dependencies: plain HTML, one CSS file, one small script (static/copy.js).
  *
  *   node build.mjs            the real site (facts that are not confirmed are left out)
  *   node build.mjs --preview  for checking: unconfirmed facts are shown with a mark, and
@@ -184,6 +184,8 @@ const drawn = (k) => `<svg class="drawn" width="34" height="34" viewBox="0 0 32 
 
 const waMark = () => `<svg class="mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS.whatsapp}"/></svg>`;
 
+const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="two"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></g><path class="tick" d="M4.5 12.5l5 5 10-11"/></svg>';
+
 /**
  * Giving by UPI, on the home page and on Donate. The UPI id has a row of its own under the QR code, never
  * beside it, so that no part of it can be covered. On a phone the button opens a UPI app.
@@ -191,9 +193,9 @@ const waMark = () => `<svg class="mark" width="34" height="34" viewBox="0 0 24 2
 function upiPanel(t, { level, title, text, more = "", size }) {
   const link = `upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=${encodeURIComponent(T.en.org)}&cu=INR`;
   return `<div class="panel upi framed haldi${more ? " brief" : ""}"><div class="say"><h${level}>${esc(title)}${UPI.confirmed ? "" : todo(t)}</h${level}><p>${esc(text)}</p></div>
-<p class="upiid">${esc(UPI.id)}</p>
+<p class="upiid"><span class="id">${esc(UPI.id)}</span><button type="button" hidden aria-label="${esc(t.upiCopy)}" title="${esc(t.upiCopy)}" data-done="${esc(t.upiCopied)}">${COPY}</button><span class="said" role="status"></span></p>
 <p class="actions"><a class="btn neel phone" href="${esc(link)}">${esc(t.upiOpen)}</a>${more}</p>
-<div class="scan"><p class="phone">${esc(t.upiQrNote)}</p><img class="qr" src="${esc(UPI.qr)}" width="${size}" height="${size}" alt="${esc(t.upiQrAlt)}"></div></div>`;
+<div class="scan"><p class="phone">${esc(t.upiQrNote)}</p><img class="qr" src="${esc(UPI.qr)}" width="${size}" height="${size}" alt="${esc(t.upiQrAlt)}"></div></div><script src="/copy.js" defer></script>`;
 }
 
 /** Short facts side by side on a wide screen, label beside value on a phone. "a · b" is two facts in one cell. */

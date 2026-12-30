@@ -84,8 +84,18 @@ test("the home picture is described in both languages, and the account number an
 
 test("the UPI id has a row of its own on Home and Donate, so the QR code cannot cover it", () => {
   for (const p of ["index.html", "donate/index.html", "en/index.html", "en/donate/index.html"]) {
-    assert.match(page(p), /<\/div>\n<p class="upiid">[^<]+<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
+    assert.match(page(p), /<\/div>\n<p class="upiid"><span class="id">[^<]+<\/span><button type="button" hidden .*<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
   }
+});
+
+test("the UPI id can be copied, and the script is only on the pages that show it", () => {
+  for (const p of ["index.html", "en/index.html", "donate/index.html", "en/donate/index.html"]) {
+    const html = page(p), t = T[p.startsWith("en/") ? "en" : "hi"];
+    assert.ok(html.includes(`aria-label="${t.upiCopy}"`) && html.includes(`data-done="${t.upiCopied}"`), p);
+    assert.equal(html.split('<script src="/copy.js" defer>').length, 2, p);
+  }
+  assert.ok(existsSync(join(ROOT, "dist/copy.js")));
+  assert.ok(!page("contact/index.html").includes("copy.js"));
 });
 
 test("the home page gives by UPI at the top, before the story of the gaushala, with the QR code", () => {
