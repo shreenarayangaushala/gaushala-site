@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { EMAIL, MAP, OFFICIAL_LINKS, T } from "../content/site.mjs";
+import { EMAIL, MAP, OFFICIAL_LINKS, T, UPI } from "../content/site.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 execFileSync("node", ["build.mjs"], { cwd: ROOT });
@@ -82,7 +82,7 @@ test("the home picture is described in both languages, and the account number an
   for (const rule of [/\.upiid \{[^}]*white-space: nowrap/, /\.ledger dd\.figure \{[^}]*white-space: nowrap/]) assert.match(css, rule);
 });
 
-test("the UPI id has a row of its own on Home and Donate, so the QR code cannot cover it", () => {
+test("the UPI id has a row of its own on Home and Donate, so the QR code cannot cover it", { skip: !UPI.confirmed }, () => {
   for (const p of ["index.html", "donate/index.html", "en/index.html", "en/donate/index.html"]) {
     assert.match(page(p), /<\/div>\n<p class="upiid"><span class="id">[^<]+<\/span><button type="button" hidden .*<\/p>\n<p class="actions"><a class="btn neel phone" href="upi:/, p);
   }
@@ -102,7 +102,7 @@ test("a photo opens large over the page, with a close button, and as a link in o
   }
 });
 
-test("the UPI id can be copied, and the script is only on the pages that show it", () => {
+test("the UPI id can be copied, and the script is only on the pages that show it", { skip: !UPI.confirmed }, () => {
   for (const p of ["index.html", "en/index.html", "donate/index.html", "en/donate/index.html"]) {
     const html = page(p), t = T[p.startsWith("en/") ? "en" : "hi"];
     assert.ok(html.includes(`aria-label="${t.upiCopy}"`) && html.includes(`data-done="${t.upiCopied}"`), p);
@@ -112,7 +112,7 @@ test("the UPI id can be copied, and the script is only on the pages that show it
   assert.ok(!page("contact/index.html").includes("copy.js"));
 });
 
-test("the home page gives by UPI at the top, before the story of the gaushala, with the QR code", () => {
+test("the home page gives by UPI at the top, before the story of the gaushala, with the QR code", { skip: !UPI.confirmed }, () => {
   for (const [lang, p] of [["hi", "index.html"], ["en", "en/index.html"]]) {
     const html = page(p), at = html.indexOf('class="wrap give"');
     assert.ok(at > 0 && at < html.indexOf(T[lang].aboutTitle));
@@ -121,7 +121,7 @@ test("the home page gives by UPI at the top, before the story of the gaushala, w
 });
 
 test("the UPI, bank and contact boxes have the printed border", () => {
-  assert.match(page("donate/index.html"), /class="panel upi framed haldi"/);
+  if (UPI.confirmed) assert.match(page("donate/index.html"), /class="panel upi framed haldi"/);
   assert.match(page("donate/index.html"), /class="ledger framed"/);
   assert.match(page("contact/index.html"), /class="panel leaf framed green-edge"/);
   for (const c of ["neel", "haldi", "green"]) assert.ok(page("styles.css").includes(`/art/frame-${c}.svg`) && existsSync(join(ROOT, "static/art", `frame-${c}.svg`)));

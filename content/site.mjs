@@ -53,13 +53,12 @@ export const OFFICIAL_LINKS = [
 
 /**
  * Bank and account number given by the gaushala on 29-12-2026; the IFSC is that of the Dhorimanna branch.
- * The account name is left out until it is read from the passbook: the 2026 draft site said "Gaushala Seva
- * Sansthan", the registration says "Gaushala Sansthan". Fill in both languages and it is shown.
+ * The account name is the one the bank gives when paying by UPI, and the owner agreed to it on 30-12-2026.
  */
 export const BANK = {
   confirmed: true,
-  accountNameHi: "",
-  accountNameEn: "",
+  accountNameHi: "श्री नारायण गौशाला संस्थान रडू चैनपुरा",
+  accountNameEn: "Shree Narayan Gaushala Sansthan Radu Chainpura",
   accountNumber: "48550100017121",
   ifsc: "BARB0DHORIM",
   bankHi: "बैंक ऑफ बड़ौदा",
