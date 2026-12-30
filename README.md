@@ -49,11 +49,11 @@ The footer of every page has icons for Facebook, WhatsApp, Instagram, YouTube an
 `OFFICIAL_LINKS` in `content/site.mjs`. A channel with no address, or one not yet confirmed, is
 left out of the real site. To put one live, paste its address in `url` and set `confirmed: true`.
 
-## UPI, bank and WhatsApp on the Donate page
+## UPI, bank and WhatsApp
 
-The Donate page shows each of these once it is confirmed in `content/site.mjs`: `UPI` (the id and the
+The home page and the Donate page show each of these once it is confirmed in `content/site.mjs`: `UPI` (the id and the
 QR picture), `BANK`, `PHONE`, and a `https://wa.me/` WhatsApp link in `OFFICIAL_LINKS`. Until then it
-gives directions to the office and the email address.
+gives directions to the office and the email address. The UPI box is at the top of the home page.
 
 ## Map and how to reach
 
@@ -80,6 +80,9 @@ The finished site is the `dist/` folder. Upload everything inside it to the web 
 Colours and fonts are the same as the management app: indigo (neel), turmeric (haldi), paper
 (kagaz); Tiro Devanagari Hindi for headings and IBM Plex Sans Devanagari for text. Both fonts are
 under the Open Font License and are kept in `static/fonts`.
+
+The printed borders around the fact boxes are `static/art/frame-*.svg`, after the ajrakh cloth of Barmer. The
+reasons behind the design are in `CLAUDE.md`.
 
 ## How it goes live
 

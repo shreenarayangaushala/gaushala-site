@@ -52,9 +52,44 @@ land at night. Below the scene the information stays compact and calm.
 - Haldi on white is only 2.2:1. Use it for decoration there, never for text or as the only focus mark.
 - Devanagari needs more line height than Latin. Check both languages after any type change.
 
+## Design decisions, and why (December 2026)
+
+The owner rejected two plainer versions ("white and empty on the desktop", "boxes are not arranged") and then
+chose this one from three full designs. Keep what they asked for:
+
+- **The desert scene is the base.** It is memorable, belongs to the place, and its warm sand page replaced the white.
+- **The UPI box with the QR code is at the top of the home page.** On phones it follows the scene and has a button
+  that opens the UPI app instead of the QR code, because a phone cannot scan its own screen.
+- **The printed borders** go around boxes of facts (UPI, bank, registration, contact, visit) and nowhere else. In the
+  version that also had them down the sides of the page they felt heavy.
+- **Donate, Call and WhatsApp stay at the bottom of a phone screen** on Home, Events, Gallery and Contact.
+- **Each page has a drawing of its own.** The same cow on every page looked like a template.
+- **Nothing to show yet?** One short notice beside something useful (how to visit), never a big "coming soon" box.
+- **The header has the short name.** The full name is the home title and is in the footer; in the header it took two
+  lines on an English phone.
+
+Not chosen, but open to borrowing from: a full ajrakh cloth look (toran, printed fields) and a modern one of large
+colour tiles. They are only in the local branches `design-b` and `design-c`, on the owner's computer.
+
+## Lessons
+
+- **Screenshots miss things and so do measurements: do both.** One design passed its own overflow check while the QR
+  code covered the end of the UPI id. Measure text against other elements and against the *inside* of a border.
+- When a checking script says all is well, run it once on a version known to be broken, to see that it can fail.
+- The widths where things broke: 320, 360 and 375, and just around the layout changes at 880, 960, 1100 and 1240.
+  English and Hindi break at different widths.
+- `.framed` takes up to 1.5rem on each side. Recheck the account number and the UPI id in any box that gets it.
+- `.framed` is written as `:is(.panel, .ledger).framed` so that a later `border` rule does not remove the print.
+- With the UPI box in the sky (1240 px and wider) the cow, calf and sun move to the middle. The sun's rings must stay
+  dark behind the words: white text needs `--dusk-4` or darker, large headings `--dusk-3`.
+- Home has two forms, with and without a confirmed UPI id (`.gives`). Check both, using
+  `SITE_FILE=$PWD/test/fixtures/site-unconfirmed.mjs`.
+- The Google map is often blank grey in headless screenshots. That is not a fault; look at it in a real browser.
+- After a merge, wait for the "Deploy site" run, then compare the live pages with a fresh build.
+
 ## Checking a UI change
 
-1. Look at the rendered page, not only the code: 375, 768 and 1440 px wide, in Hindi and English.
+1. Look at the rendered page, not only the code: 320, 375, 768, 1240 and 1440 px wide, in Hindi and English.
 2. Check the **live** build as well as the preview. They differ: the live one hides unconfirmed facts and
    leaves empty sections out, which is what visitors see today.
 3. No sideways scrolling, tap targets at least 44 px, visible keyboard focus, text contrast 4.5:1.
