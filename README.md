@@ -3,7 +3,7 @@
 The welcome site at https://shreenarayangaushala.org, in Hindi (`/`) and English (`/en/`).
 The management system is a separate project (`gaushala-web`) on its own address.
 
-Plain HTML and one CSS file. No JavaScript, no database, nothing to install except Node.
+Plain HTML and one CSS file. One tiny script (`static/copy.js`, copies the UPI id), no database, nothing to install except Node.
 
 ## Change the words or facts
 
