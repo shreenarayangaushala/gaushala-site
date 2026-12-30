@@ -93,6 +93,15 @@ test("with less motion asked for, the home pictures still change by a fade", () 
   assert.match(rules, /\.hour \+ \.hour \{ animation: hour [^}]*!important/);
 });
 
+test("a photo opens large over the page, with a close button, and as a link in old browsers", () => {
+  for (const [lang, p] of [["hi", "index.html"], ["hi", "gallery/index.html"], ["en", "en/index.html"], ["en", "en/gallery/index.html"]]) {
+    const html = page(p), ids = [...html.matchAll(/<button type="button" class="open" popovertarget="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(ids.length >= 4 && new Set(ids).size === ids.length, p);
+    for (const id of ids) assert.match(html, new RegExp(`id="${id}" popover [^>]*>.*?popovertarget="${id}" popovertargetaction="hide" aria-label="${T[lang].photoClose}"`), id);
+    assert.equal(html.split('<a class="open" href="/media/').length - 1, ids.length);
+  }
+});
+
 test("the UPI id can be copied, and the script is only on the pages that show it", () => {
   for (const p of ["index.html", "en/index.html", "donate/index.html", "en/donate/index.html"]) {
     const html = page(p), t = T[p.startsWith("en/") ? "en" : "hi"];

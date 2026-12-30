@@ -279,14 +279,19 @@ ${e.text ? `<p class="text">${esc(e.text[L])}</p>` : ""}
 function tile(t, m) {
   const L = t.lang, video = m.type === "video", cap = m.caption ? m.caption[L] : "";
   const img = (src, alt) => `<img src="${esc(src)}"${m.width && src === m.src ? ` width="${m.width}" height="${m.height}"` : ""} alt="${esc(alt)}"${m.focus && src === m.src ? ` style="object-position: ${esc(m.focus)}"` : ""} loading="lazy" decoding="async">`;
-  let frame;
+  let frame, large = "";
   if (video && m.src) frame = `<video class="frame" controls preload="none"${m.poster ? ` poster="${esc(m.poster)}"` : ""} src="${esc(m.src)}"></video>`;
   else if (video && m.youtube) frame = `<a class="frame play" href="https://www.youtube.com/watch?v=${esc(m.youtube)}" rel="noopener" aria-label="${esc(`${t.watchVideo}: ${cap}`)}">${m.poster ? img(m.poster, "") : ""}</a>`;
-  else if (!video && m.src) frame = `<a class="frame" href="${esc(m.src)}">${img(m.src, cap)}</a>`;
+  else if (!video && m.src) {
+    // The browser's own pop-up, without a script: X, Esc or a tap outside closes it. Older browsers get the link.
+    const id = `photo-${m.src.split("/").pop().replace(/\W+/g, "-")}`, label = esc(`${t.photoOpen}: ${cap}`);
+    frame = `<div class="frame photo">${img(m.src, cap)}<button type="button" class="open" popovertarget="${esc(id)}" aria-label="${label}"></button><a class="open" href="${esc(m.src)}" aria-label="${label}"></a></div>`;
+    large = `<div class="large" id="${esc(id)}" popover role="dialog" aria-label="${esc(cap)}"><img src="${esc(m.src)}" width="${m.width}" height="${m.height}" alt="${esc(cap)}" loading="lazy" decoding="async" style="--w: ${m.width}px"><p>${esc(cap)}</p><button type="button" class="close" popovertarget="${esc(id)}" popovertargetaction="hide" aria-label="${esc(t.photoClose)}" title="${esc(t.photoClose)}" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>`;
+  }
   else frame = `<div class="frame empty${video ? " play" : ""}"><span>${esc(video ? t.videoSoon : t.photoSoon)}</span></div>`;
   // The shape of the picture, so that tall and wide ones can stand in one row at the same height.
   const shape = m.width && m.height ? m.width / m.height : video ? 16 / 9 : 4 / 3;
-  return `<figure class="tile${video ? " video" : ""}${shape < 1 ? " tall" : ""}" style="--shape: ${+shape.toFixed(4)}">${frame}${cap ? `<figcaption>${esc(cap)}${m.confirmed ? "" : todo(t)}</figcaption>` : ""}</figure>`;
+  return `<figure class="tile${video ? " video" : ""}${shape < 1 ? " tall" : ""}" style="--shape: ${+shape.toFixed(4)}">${frame}${cap ? `<figcaption>${esc(cap)}${m.confirmed ? "" : todo(t)}</figcaption>` : ""}${large}</figure>`;
 }
 
 /** Brand marks from Simple Icons (CC0); the envelope is our own. All drawn on a 24 by 24 grid. */
