@@ -56,7 +56,7 @@ left out of the real site. To put one live, paste its address in `url` and set `
 
 The home page and the Donate page show each of these once it is confirmed in `content/site.mjs`: `UPI` (the id and the
 QR picture), `BANK`, `PHONE`, and a `https://wa.me/` WhatsApp link in `OFFICIAL_LINKS`. Until then it
-gives directions to the office and the email address. The UPI box is at the top of the home page.
+gives directions to the office and the email address. On the home page the UPI box comes right after the pictures.
 
 ## Map and how to reach
 
