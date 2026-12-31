@@ -95,6 +95,9 @@ test("search engines are told about confirmed upcoming events, and the pages are
   const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.deepEqual(data.map((e) => [e.name, e.startDate, e.endDate]), [["Ends today", "2027-02-27", "2027-03-01"], ["Next event", "2027-03-09", "2027-03-09"], ["Later event", "2027-05-02", "2027-05-02"]]);
   assert.ok(data.every((e) => e["@type"] === "Event" && e.location.address.includes("Rajasthan")));
+  assert.ok(data.every((e) => e.description && e.image.every((i) => i.startsWith("https://shreenarayangaushala.org/media/") && existsSync(join(ROOT, "static", new URL(i).pathname)))), "Google asks for a description and a picture");
+  const plain = data.find((e) => e.name.includes("Later event"));
+  assert.ok(plain.description.startsWith(`${plain.name}: `) && plain.description.includes("Rajasthan"), "without a text, only the name, date and place are given");
   assert.ok(!html.includes("noindex") && !full("gallery/index.html").includes("noindex"));
   const sitemap = full("sitemap.xml");
   for (const p of ["/events/", "/en/events/", "/gallery/", "/en/gallery/"]) assert.ok(sitemap.includes(`<loc>https://shreenarayangaushala.org${p}</loc>`));

@@ -405,7 +405,9 @@ ${upcoming.length ? `<section><div class="wrap">
     endDate: lastDay(e),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    ...(e.text ? { description: e.text[t.lang] } : {}),
+    // Only what is known: no entry fee ("offers") or performer until the gaushala gives them.
+    description: e.text ? e.text[t.lang] : `${e.title[t.lang]}: ${eventDate(t, e)}, ${[e.place ? e.place[t.lang] : t.org, ...t.address.slice(1)].join(", ")}`,
+    image: [`${SITE_URL}/media/aerial.jpg`], // the place itself, from above
     location: { "@type": "Place", name: e.place ? e.place[t.lang] : t.org, address: t.address.slice(1).join(", ") },
     organizer: { "@id": `${SITE_URL}/#org`, "@type": "NGO", name: t.org, url: `${SITE_URL}/` },
   }));
