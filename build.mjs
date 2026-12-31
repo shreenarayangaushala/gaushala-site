@@ -128,7 +128,7 @@ ${PREVIEW || key === "404" || EMPTY[key] ? '<meta name="robots" content="noindex
 <a class="skip" href="#main">${esc(t.skip)}</a>
 ${PREVIEW ? '<div class="previewbar">Preview · जांच के लिए · not the live site</div>' : ""}
 <header class="top"><div class="wrap">
-<a class="brand" href="${t.home}">${esc(t.orgShort)}</a>
+<a class="brand" href="${t.home}"><img src="/logo.webp" width="480" height="480" alt="">${esc(t.orgShort)}</a>
 <nav aria-label="${t.lang === "hi" ? "मुख्य" : "Main"}"><ul>${nav}</ul></nav>
 ${langSwitch(t, key)}
 </div></header>
@@ -136,10 +136,11 @@ ${langSwitch(t, key)}
 ${body}
 </main>
 ${donateBar(t, key)}<footer><img class="night" src="/art/night.svg" width="2400" height="330" alt="" loading="lazy"><div class="ground"><div class="wrap">
-<div>
-<p class="name">${esc(t.org)}</p>
+<div class="who">
+<img src="/logo.webp" width="480" height="480" alt="" loading="lazy">
+<div><p class="name">${esc(t.org)}</p>
 <p>${esc(t.place)} 344704</p>
-<p class="small">${esc(t.footReg)} ${esc(REGISTRATION.number)}</p>
+<p class="small">${esc(t.footReg)} ${esc(REGISTRATION.number)}</p></div>
 </div>
 <div>
 ${socialIcons(t)}
