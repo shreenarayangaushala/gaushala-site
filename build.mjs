@@ -118,8 +118,8 @@ ${PREVIEW || key === "404" || EMPTY[key] ? '<meta name="robots" content="noindex
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${SKY[key][1]}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/tiro-devanagari-hindi-${t.lang === "hi" ? "devanagari" : "latin"}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">${key === "home" ? `\n<script type="application/ld+json">${jsonLd(t)}</script>` : ""}${head}

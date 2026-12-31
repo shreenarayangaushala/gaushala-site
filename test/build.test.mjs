@@ -149,3 +149,11 @@ test("the home page's changing pictures are there, light and silent to screen re
     assert.ok(!page(p).includes('type="checkbox"'), lang);
   }
 });
+
+test("the tab icon is on every page and its files are in the build", () => {
+  for (const p of ["index.html", "en/index.html", "donate/index.html", "404.html"]) {
+    const icons = [...page(p).matchAll(/<link rel="(?:icon|apple-touch-icon)" href="\/([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(icons, ["favicon.ico", "icon-192.png", "apple-touch-icon.png"], p);
+    for (const f of icons) assert.ok(statSync(join(ROOT, "dist", f)).size > 1000, f);
+  }
+});
