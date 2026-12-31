@@ -27,6 +27,13 @@ were cleaned and enlarged with an upscaler (Real-ESRGAN) from the originals; not
 the film at 3.2 s, coloured after the sunset at 2 s of the same shot, because the sunset itself is too dark to be sharp.
 `static/og.png`, the picture shown when a link is shared, is the home scene at 1200 by 630.
 
+## The tab icon
+
+It is the cow of the home page's dawn picture (`hero-dawn`), cut out and set on a yellow disc with a cream and green ring,
+after the gaushala's round emblem. `favicon.ico` and `icon-192.png` show only the head, because the whole cow is a smudge in a
+browser tab; `apple-touch-icon.png` (phone home screens, and the logo given to search engines) shows the cow and calf.
+The management app uses the same three pictures: change both together.
+
 ## Events
 
 Events are in `content/events.mjs`: one entry per event with its date, name, place and a few lines,
