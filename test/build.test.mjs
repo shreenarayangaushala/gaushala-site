@@ -157,3 +157,12 @@ test("the tab icon is on every page and its files are in the build", () => {
     for (const f of icons) assert.ok(statSync(join(ROOT, "dist", f)).size > 1000, f);
   }
 });
+
+test("the round logo is in the header and the footer of every page", () => {
+  for (const p of ["index.html", "en/index.html", "donate/index.html", "404.html"]) {
+    const html = page(p);
+    assert.match(html, /<a class="brand"[^>]*><img src="\/logo\.webp"/, p);
+    assert.match(html.split("<footer>")[1], /<img src="\/logo\.webp"/, p);
+  }
+  assert.ok(statSync(join(ROOT, "dist/logo.webp")).size > 1000);
+});

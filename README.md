@@ -34,6 +34,9 @@ after the gaushala's round emblem. `favicon.ico` and `icon-192.png` show only th
 browser tab; `apple-touch-icon.png` (phone home screens, and the logo given to search engines) shows the cow and calf.
 The management app uses the same three pictures: change both together.
 
+`static/logo.webp` is the round logo: the same cow and calf with the name around them in Hindi and English. It is in the header and
+footer of every page, and in the management app (`src/assets/logo.webp`). It has no phone numbers, because those change.
+
 ## Events
 
 Events are in `content/events.mjs`: one entry per event with its date, name, place and a few lines,
